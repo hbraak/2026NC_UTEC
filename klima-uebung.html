@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Pers&ouml;nliche Klima-&Uuml;bung | UTEC 11NC</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#f5f7fa;color:#1e293b;
+       line-height:1.6;padding:16px 14px 60px;-webkit-text-size-adjust:100%}
+  .wrap{max-width:700px;margin:0 auto}
+  header{background:#fff;border-radius:15px;padding:22px 20px;margin-bottom:18px;
+         box-shadow:0 2px 10px rgba(0,0,0,.08);text-align:center}
+  header h1{font-size:1.28em;color:#3949ab;margin-bottom:6px;line-height:1.3}
+  header .sub{color:#64748b;font-size:.95em}
+  .intro{background:#eef2ff;border-left:4px solid #3949ab;border-radius:8px;
+         padding:14px 16px;margin-bottom:18px;font-size:.94em;color:#1e1b4b}
+  .intro p+p{margin-top:9px}
+  .karte{background:#fff;border-radius:15px;padding:20px;margin-bottom:20px;
+         box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .karte h2{font-size:1.08em;color:#3949ab;margin-bottom:4px;line-height:1.35}
+  .karte .quelle{color:#64748b;font-size:.9em;margin-bottom:12px}
+  label.feld{display:block;font-weight:600;font-size:.92em;margin-bottom:6px;color:#475569}
+  input[type=text],input[type=password]{width:100%;font:inherit;font-size:1em;padding:12px 13px;
+       border:2px solid #e2e8f0;border-radius:9px;background:#fff;color:#1e293b;min-height:48px}
+  input:focus{outline:none;border-color:#3949ab}
+  .knopf{display:inline-block;background:#3949ab;color:#fff;border:none;border-radius:9px;
+       font:inherit;font-size:.95em;font-weight:600;padding:13px 20px;min-height:48px;cursor:pointer}
+  .knopf:hover{background:#2f3d8f}
+  .knopf.grau{background:#64748b}
+  .knopf.grau:hover{background:#475569}
+  .meld{margin-top:12px;border-radius:9px;padding:12px 14px;font-size:.91em;display:none}
+  .meld.zeig{display:block}
+  .meld.ok{background:#f0fdf4;border-left:4px solid #16a34a;color:#14532d}
+  .meld.no{background:#fef2f2;border-left:4px solid #dc2626;color:#7f1d1d}
+  .ausweis{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;
+       background:#eef2ff;border-radius:10px;padding:12px 14px;margin-bottom:18px;font-size:.93em}
+  .ausweis .nm{font-weight:700;color:#1e1b4b;font-size:1.05em}
+  .ausweis .kn{font-family:ui-monospace,Menlo,Consolas,monospace;color:#3949ab;font-weight:700}
+  .stand{background:#fff;border-radius:15px;padding:16px 20px;margin-bottom:20px;
+         box-shadow:0 2px 10px rgba(0,0,0,.08);position:sticky;top:0;z-index:5}
+  .stand .kopf{display:flex;justify-content:space-between;font-size:.9em;font-weight:600;
+               color:#475569;margin-bottom:8px;gap:10px}
+  .bar{height:12px;border-radius:999px;background:#e2e8f0;overflow:hidden;display:flex}
+  .bar span{height:100%;display:block;transition:width .3s}
+  .bar .ri{background:#16a34a}.bar .fa{background:#dc2626}
+  .frage{border:1px solid #e2e8f0;border-radius:11px;padding:15px 16px;margin-bottom:13px}
+  .frage.richtig{border-color:#86efac;background:#f8fefb}
+  .frage.falsch{border-color:#fca5a5;background:#fffbfb}
+  .frage .txt{font-weight:600;font-size:.96em;display:flex;gap:9px}
+  .frage .txt .nr{flex:0 0 auto;color:#3949ab;font-weight:700}
+  .frage .zitat{font-style:italic;color:#334155}
+  .opt{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+  .opt.quer{flex-direction:row;flex-wrap:wrap}
+  .opt.quer button{flex:1 1 30%}
+  .opt button{text-align:left;border:2px solid #e2e8f0;background:#fff;border-radius:9px;
+              font:inherit;font-size:.9em;color:#334155;cursor:pointer;padding:11px 13px;
+              min-height:46px;display:flex;gap:10px;align-items:flex-start}
+  .opt button .mk{flex:0 0 auto;font-weight:700;color:#94a3b8}
+  .opt button:disabled{cursor:default;opacity:.6}
+  .opt button.gewaehlt-ok{border-color:#16a34a;background:#f0fdf4;color:#15803d;opacity:1}
+  .opt button.gewaehlt-ok .mk{color:#16a34a}
+  .opt button.gewaehlt-no{border-color:#dc2626;background:#fef2f2;color:#991b1b;opacity:1}
+  .opt button.gewaehlt-no .mk{color:#dc2626}
+  .opt button.loesung{border-color:#16a34a;background:#f0fdf4;color:#15803d;opacity:1}
+  .opt button.loesung .mk{color:#16a34a}
+  .zahl{margin-top:12px;display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+  .zahl input{flex:1 1 130px;max-width:190px}
+  .zahl .eh{font-weight:600;color:#475569;font-size:.93em}
+  .rueck{margin-top:12px;border-radius:9px;padding:12px 14px;font-size:.91em;display:none}
+  .rueck.zeig{display:block}
+  .rueck.ok{background:#f0fdf4;border-left:4px solid #16a34a;color:#14532d}
+  .rueck.no{background:#fef2f2;border-left:4px solid #dc2626;color:#7f1d1d}
+  .rueck .wo{display:block;margin-top:8px;font-size:.89em;color:#64748b}
+  .messwrap{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+  table.mess{flex:1 1 150px;border-collapse:collapse;font-size:.92em}
+  table.mess th,table.mess td{border:1px solid #cbd5e1;padding:6px 8px;text-align:center}
+  table.mess th{background:#eef2ff;color:#1e1b4b;font-weight:600}
+  table.mess td{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.35em;font-weight:700;
+       letter-spacing:.06em;color:#1e1b4b;background:#eef2ff;border:2px dashed #3949ab;
+       border-radius:10px;padding:14px 12px;text-align:center;margin:14px 0;word-break:break-all}
+  .merk{background:#eef2ff;border-left:4px solid #3949ab;border-radius:8px;
+        padding:11px 13px;margin:12px 0;font-size:.92em}
+  .foot{text-align:center;margin-top:24px}
+  .foot a.zurueck{display:inline-block;background:#3949ab;color:#fff;text-decoration:none;
+       border-radius:9px;padding:13px 20px;font-weight:600;font-size:.95em;min-height:48px}
+  .foot .hint{display:block;margin-top:14px;color:#64748b;font-size:.86em;line-height:2}
+  .verst{display:none}
+  .verst.zeig{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Pers&ouml;nliche Klima-&Uuml;bung</h1>
+  <div class="sub">UTEC 11NC &middot; jede Karte hat eigene Zahlen und eigene Aussagen</div>
+</header>
+
+<div id="tor">
+  <div class="intro">
+    <p>Diese Seite geh&ouml;rt zu <strong>einer</strong> Karte. Die Aufgaben werden aus dem
+    Namen auf der Karte und dem Kurspasswort erzeugt &ndash; deine Zahlen sind andere als die
+    deiner Nachbarin. Abschreiben liefert deshalb die falsche L&ouml;sung.</p>
+    <p>Das Kurspasswort steht an der Tafel. Gro&szlig;- und Kleinschreibung ist egal.</p>
+  </div>
+  <div class="karte">
+    <h2>Anmelden</h2>
+    <div class="quelle">Karte und Kurspasswort</div>
+    <div id="kartefehlt" style="display:none">
+      <div class="meld no zeig">Diese Seite wurde ohne Karte ge&ouml;ffnet. Scanne den QR-Code auf
+      deiner Karte &ndash; nur so wei&szlig; die Seite, welche Aufgaben du bekommst.</div>
+      <div style="margin-top:16px">
+        <label class="feld" for="knr">Scanner streikt? Dann die Kennung von der Karte eintippen:</label>
+        <input type="text" id="knr" inputmode="numeric" maxlength="2" placeholder="z. B. 07"
+               style="max-width:140px">
+        <div style="margin-top:12px"><button class="knopf grau" type="button" id="knrok">Weiter</button></div>
+      </div>
+    </div>
+    <div id="karteda" style="display:none">
+      <div class="ausweis">
+        <span class="nm" id="t_name">&ndash;</span>
+        <span>Kennung <span class="kn" id="t_kenn">&ndash;</span></span>
+      </div>
+      <label class="feld" for="pw">Kurspasswort (steht an der Tafel)</label>
+      <input type="text" id="pw" autocapitalize="none" autocorrect="off" spellcheck="false"
+             inputmode="text" placeholder="Kurspasswort eingeben">
+      <div style="margin-top:14px"><button class="knopf" type="button" id="start">&Uuml;bung starten</button></div>
+      <div class="meld no" id="pwfehler">Das Passwort passt nicht. Schau noch einmal an die Tafel.</div>
+    </div>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+  <div class="ausweis">
+    <span class="nm" id="a_name">&ndash;</span>
+    <span>Kennung <span class="kn" id="a_kenn">&ndash;</span></span>
+    <span>Aufgabensatz <span class="kn" id="a_vt">&ndash;</span></span>
+  </div>
+
+  <div class="intro">
+    <p><strong>So l&auml;uft es:</strong> Rechne jede Aufgabe <em>im Heft</em> und trage hier nur
+    das Ergebnis ein. Am Ende erzeugt die Seite einen <strong>Abgabecode</strong>. Den schreibst du
+    ins Heft &ndash; daran ist erkennbar, welche Karte bearbeitet wurde und was dabei herauskam.</p>
+    <p>Bei den Rechenaufgaben z&auml;hlt eine Abweichung bis 0,05 noch als richtig. Dezimalkomma
+    oder Punkt ist beides erlaubt.</p>
+  </div>
+
+  <div class="stand">
+    <div class="kopf"><span>Dein Stand</span><span id="s_txt">0 von 8</span></div>
+    <div class="bar"><span class="ri" id="s_ri" style="width:0%"></span><span class="fa" id="s_fa" style="width:0%"></span></div>
+  </div>
+
+  <div class="karte">
+    <h2>Teil 1 &ndash; Wetter, Witterung oder Klima?</h2>
+    <div class="quelle">Vier Aussagen, nur f&uuml;r deine Karte zusammengestellt</div>
+    <div class="merk">Entscheidungshilfe: <strong>Wetter</strong> = Zustand jetzt oder an einem Tag.
+    <strong>Witterung</strong> = Charakter mehrerer Tage bis Wochen. <strong>Klima</strong> =
+    Statistik &uuml;ber eine lange Zeit, amtlich 30&nbsp;Jahre.</div>
+    <div id="teilA"></div>
+  </div>
+
+  <div class="karte">
+    <h2>Teil 2 &ndash; deine eigene Messreihe</h2>
+    <div class="quelle">Zehn Jahresmittel der Lufttemperatur, nur auf dieser Karte</div>
+    <div class="messwrap" id="messtab"></div>
+    <div id="teilB"></div>
+  </div>
+
+  <div class="karte">
+    <h2>Teil 3 &ndash; zwei Normalperioden vergleichen</h2>
+    <div class="quelle">Zwei 30-Jahres-Mittel, nur auf dieser Karte</div>
+    <div id="teilC"></div>
+  </div>
+
+  <div class="karte">
+    <h2>Teil 4 &ndash; eine Schlagzeile pr&uuml;fen</h2>
+    <div class="quelle">Eine Schlagzeile aus dem Stapel, nur f&uuml;r diese Karte gezogen</div>
+    <div id="teilD"></div>
+  </div>
+
+  <div class="karte">
+    <h2>Abgabecode</h2>
+    <div class="quelle">Erst ausf&uuml;llen, dann erzeugen</div>
+    <p style="font-size:.94em">Wenn alle acht Aufgaben beantwortet sind, erzeugt dieser Knopf
+    deinen Abgabecode. Er enth&auml;lt keinen Namen, nur deine Kennung, deinen Aufgabensatz und
+    das Ergebnis.</p>
+    <div style="margin-top:14px">
+      <button class="knopf" type="button" id="erzeugen">Abgabecode erzeugen</button>
+      <button class="knopf grau" type="button" id="reset" style="margin-left:8px">Zur&uuml;cksetzen</button>
+    </div>
+    <div class="meld no" id="nochoffen">Es sind noch nicht alle acht Aufgaben beantwortet.</div>
+    <div class="verst" id="codebox">
+      <div class="code" id="codetext">&ndash;</div>
+      <p style="font-size:.93em">Diesen Code ins Heft schreiben, zusammen mit dem Rechenweg aus
+      Teil&nbsp;2 und Teil&nbsp;3. Der Rechenweg z&auml;hlt, nicht der Code allein.</p>
+    </div>
+  </div>
+
+  <div class="foot">
+    <a class="zurueck" href="klima-lernpfad.html">&larr; Zum Lernpfad</a>
+    <span class="hint"><a href="index.html" style="color:#64748b">Material&uuml;bersicht</a> &middot;
+    <a href="klima-quiz.html" style="color:#64748b">Quiz</a> &middot;
+    <a href="impressum.html" style="color:#64748b">Impressum</a> &middot;
+    <a href="datenschutz.html" style="color:#64748b">Datenschutz</a></span>
+  </div>
+</div>
+
+<div class="foot" id="torfoot">
+  <span class="hint"><a href="index.html" style="color:#64748b">Material&uuml;bersicht</a> &middot;
+  <a href="impressum.html" style="color:#64748b">Impressum</a> &middot;
+  <a href="datenschutz.html" style="color:#64748b">Datenschutz</a></span>
+</div>
+
+</div>
+<script>
+/* ===== GEMEINSAMER CODEC - identisch in klima-uebung.html und pruefcode.html ===== */
+function h32(str){let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h>>>0;}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function normPw(p){return (p||'').trim().toLowerCase().replace(/\s+/g,'');}
+function seedOf(kennung,pw){return h32(kennung+'|'+normPw(pw));}
+function hex(n,len){let s=(n>>>0).toString(16).toUpperCase();while(s.length<len)s='0'+s;return s.slice(-len);}
+function variantTag(kennung,pw){return hex(seedOf(kennung,pw)&0xFFF,3);}
+function checkTag(kennung,vt,rt,pw){return hex(h32(kennung+vt+rt+'|'+normPw(pw))&0xFF,2);}
+function buildCode(kennung,pw,bits){const vt=variantTag(kennung,pw),rt=hex(bits,4);return 'K'+kennung+'-'+vt+'-'+rt+'-'+checkTag(kennung,vt,rt,pw);}
+/* ===== GEMEINSAMER AUFGABENGENERATOR - identisch in beiden Seiten ===== */
+const POOL_A=[
+ ["Heute Nacht sinkt die Temperatur auf -2 °C, es wird glatt.","W"],
+ ["Am Flughafen wurden gestern 9 mm Regen gemessen.","W"],
+ ["Morgen weht der Wind mit 7 Beaufort aus Westen.","W"],
+ ["Um 14 Uhr zeigte das Thermometer 31,4 °C.","W"],
+ ["Heute Mittag gab es ein Gewitter mit Hagel.","W"],
+ ["Gestern lag die Höchsttemperatur bei 5,8 °C.","W"],
+ ["Am Sonntag bleibt es ganztägig trocken.","W"],
+ ["Die letzten drei Wochen waren durchgehend grau und nass.","Wi"],
+ ["Die Hitzewelle im Juni dauerte neun Tage.","Wi"],
+ ["Der März war in diesem Jahr ungewöhnlich mild.","Wi"],
+ ["Seit Anfang des Monats regnet es fast täglich.","Wi"],
+ ["Der vergangene Winter war in Westdeutschland schneearm.","Wi"],
+ ["Die Trockenphase hielt sechs Wochen an.","Wi"],
+ ["Der Sommer 2025 war insgesamt zu warm.","Wi"],
+ ["In Düsseldorf fallen im Jahr im Mittel etwa 770 mm Niederschlag.","K"],
+ ["Das Mittel der Jahre 1996-2025 liegt 0,7 K über dem von 1971-2000.","K"],
+ ["Düsseldorf hat ein mildes, vom Atlantik geprägtes Klima.","K"],
+ ["Seit 1970 steigt die Jahresmitteltemperatur um etwa 0,3 K pro Jahrzehnt.","K"],
+ ["Die Normalperiode 1991-2020 ist wärmer als 1961-1990.","K"],
+ ["Im Mittel über 30 Jahre fällt hier in jedem Monat Niederschlag.","K"],
+ ["An dieser Station treten im langjährigen Mittel 25 Sommertage pro Jahr auf.","K"],
+ ["Das Mittel der Monatssummen im Juli beträgt über 30 Jahre 85 mm.","K"]
+];
+const POOL_D=[
+ {z:"„Rekordsommer beweist den Klimawandel.“",
+  o:["Ein einzelner Sommer ist ein Witterungsabschnitt und kein Klimawert.",
+     "Das Wort „Rekord“ darf man in der Physik nicht benutzen.",
+     "Sommer gehören grundsätzlich nicht zum Klima.",
+     "Die Aussage stimmt, Rekorde sind Klimadaten."],k:0},
+ {z:"„Kältester Dezember seit 30 Jahren - von Erwärmung keine Spur.“",
+  o:["Ein einzelner Monat sagt nichts über einen Mittelwert über 30 Jahre.",
+     "30 Jahre sind zu kurz für eine Klimaaussage.",
+     "Dezemberwerte werden gar nicht gemessen.",
+     "Die Aussage stimmt, damit ist der Trend widerlegt."],k:0},
+ {z:"„Studie sagt vier Grad Erwärmung voraus.“",
+  o:["Es fehlt das Szenario; es ist eine Projektion, keine Vorhersage.",
+     "Vier Grad ist physikalisch unmöglich.",
+     "Studien dürfen keine Zahlen nennen.",
+     "Die Aussage stimmt so."],k:0},
+ {z:"„Das Wetter wird immer extremer, das ist der Klimakollaps.“",
+  o:["„Klimakollaps“ ist kein Fachbegriff; es fehlen Größe und Schwelle.",
+     "Extremes Wetter gibt es nicht.",
+     "Nur der DWD darf das Wort Wetter verwenden.",
+     "Die Aussage stimmt, Kollaps ist ein Glossarbegriff."],k:0},
+ {z:"„Dieser Hitzesommer ist der Beweis für die Klimakatastrophe.“",
+  o:["Ein Einzelereignis beweist nichts, und „Katastrophe“ ist eine Wertung, keine Messgröße.",
+     "Hitzesommer kommen im Klima nicht vor.",
+     "Beweise gibt es in der Physik grundsätzlich nicht, also ist alles falsch.",
+     "Die Aussage stimmt."],k:0},
+ {z:"„Gestern 12 mm Regen - das Klima hat sich geändert.“",
+  o:["Ein Tageswert ist Wetter; Klima braucht die Statistik über Jahrzehnte.",
+     "12 mm sind zu wenig zum Messen.",
+     "Niederschlag gehört nicht zum Klima.",
+     "Die Aussage stimmt."],k:0},
+ {z:"„Die Klimaprognose für 2100 liegt bei 2,7 °C.“",
+  o:["Es müsste „Projektion“ heißen, denn die Zahl gilt nur unter einem Szenario.",
+     "2100 ist zu weit weg, um gerechnet zu werden.",
+     "Klima wird in Kelvin und nie in Grad Celsius angegeben.",
+     "Die Aussage stimmt."],k:0}
+];
+function shuffle(arr,rnd){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function makeTasks(kennung,pw){
+  const rnd=mulberry32(seedOf(kennung,pw));
+  // Teil A: je eine Aussage aus W, Wi, K plus eine vierte zufaellige
+  const byL={W:[],Wi:[],K:[]};POOL_A.forEach(function(p){byL[p[1]].push(p);});
+  const pick=[];["W","Wi","K"].forEach(function(l){const s=shuffle(byL[l],rnd);pick.push(s[0]);});
+  const restL=["W","Wi","K"][Math.floor(rnd()*3)];
+  const frei=shuffle(byL[restL].filter(function(p){return pick.indexOf(p)<0;}),rnd);
+  pick.push(frei[0]);
+  const A=shuffle(pick,rnd).map(function(p){return {text:p[0],loesung:p[1]};});
+  // Teil B: eigene Messreihe, 10 Jahre
+  const j0=1975+Math.floor(rnd()*30);
+  const basis=9.4+Math.round(rnd()*22)/10;         // 9,4 .. 11,6
+  const trend=0.015+Math.round(rnd()*25)/1000;     // K pro Jahr
+  const werte=[];for(let i=0;i<10;i++){const r=(Math.round(rnd()*160)-80)/100;werte.push(Math.round((basis+trend*i+r)*100)/100);}
+  const summe=werte.reduce(function(a,b){return a+b;},0);
+  const mittel=Math.round(summe/werte.length*100)/100;
+  const spanne=Math.round((Math.max.apply(null,werte)-Math.min.apply(null,werte))*100)/100;
+  // Teil C: zwei Normalperioden
+  const alt=Math.round((8.6+rnd()*2.2)*100)/100;
+  const diff=Math.round((0.45+rnd()*0.9)*100)/100;
+  const neu=Math.round((alt+diff)*100)/100;
+  const dekade=Math.round(diff/3*100)/100;
+  // Teil D: Schlagzeile
+  const d=POOL_D[Math.floor(rnd()*POOL_D.length)];
+  const ord=shuffle([0,1,2,3],rnd);
+  const dOpt=ord.map(function(i){return d.o[i];});
+  const dK=ord.indexOf(d.k);
+  return {A:A,B:{j0:j0,werte:werte,mittel:mittel,spanne:spanne},
+          C:{alt:alt,neu:neu,diff:Math.round((neu-alt)*100)/100,dekade:dekade},
+          D:{zeile:d.z,opt:dOpt,loesung:dK}};
+}
+/* ===== SEITENLOGIK ===== */
+(function(){
+  var PWHASH = 3011162236;            // h32(normPw(Kurspasswort))
+  var LABELS = {W:'Wetter', Wi:'Witterung', K:'Klima'};
+  var kennung='', name='', pw='', T=null, vt='';
+  var state={bits:0, erst:{}, fehl:0, ant:{}};
+
+  function q(id){return document.getElementById(id);}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function fmt(x){return (Math.round(x*100)/100).toFixed(2).replace('.',',');}
+  function parseNum(s){s=(s||'').trim().replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(s))return null;return parseFloat(s);}
+  function key(){return 'klimauebung_'+kennung;}
+  function save(){try{localStorage.setItem(key(),JSON.stringify(state));}catch(e){}}
+  function load(){try{var r=localStorage.getItem(key());if(r){var o=JSON.parse(r);
+    if(o&&typeof o.bits==='number'){state={bits:o.bits,erst:o.erst||{},fehl:o.fehl||0,ant:o.ant||{}};}}}catch(e){}}
+
+  /* --- Fragment lesen: #n=<Name>&k=<Kennung> --- */
+  function ausFragment(){
+    var h=(location.hash||'').replace(/^#/,'');
+    if(!h) return false;
+    var p={}; h.split('&').forEach(function(t){var i=t.indexOf('=');
+      if(i>0){try{p[t.slice(0,i)]=decodeURIComponent(t.slice(i+1).replace(/\+/g,' '));}catch(e){}}});
+    if(!p.k) return false;
+    kennung=String(p.k).replace(/[^0-9]/g,'').slice(0,2);
+    if(kennung.length===1) kennung='0'+kennung;
+    if(kennung.length!==2) return false;
+    name=String(p.n||'').slice(0,60);
+    return true;
+  }
+
+  /* --- Bit-Verwaltung: 0..3 Teil 1, 4 Mittel, 5 Spanne, 6 Differenz, 7 Schlagzeile --- */
+  function setBit(i,ok){
+    if(state.erst[i]!==undefined) return false;          // nur der Erstversuch zaehlt
+    state.erst[i]=ok?1:0;
+    if(ok) state.bits |= (1<<i); else state.fehl=Math.min(15,state.fehl+1);
+    save(); paintStand(); return true;
+  }
+  function beantwortet(){var n=0;for(var i=0;i<8;i++) if(state.erst[i]!==undefined) n++; return n;}
+  function richtige(){var n=0;for(var i=0;i<8;i++) if(state.erst[i]===1) n++; return n;}
+
+  function paintStand(){
+    var b=beantwortet(), r=richtige(), f=b-r;
+    q('s_txt').textContent=r+' von 8 richtig'+(b<8?(' · '+(8-b)+' offen'):'');
+    q('s_ri').style.width=(r/8*100)+'%';
+    q('s_fa').style.width=(f/8*100)+'%';
+  }
+
+  /* --- Baukasten: Auswahlfrage --- */
+  function frageAuswahl(wo,idx,nr,html,opts,loesIdx,hinweisOk,hinweisNo){
+    var d=document.createElement('div'); d.className='frage';
+    var mk='ABCD';
+    var oh='';
+    for(var i=0;i<opts.length;i++)
+      oh+='<button type="button" data-i="'+i+'"><span class="mk">'+mk[i]+'</span><span>'+opts[i]+'</span></button>';
+    d.innerHTML='<div class="txt"><span class="nr">'+nr+'</span><span>'+html+'</span></div>'+
+                '<div class="opt'+(opts.length===3?' quer':'')+'">'+oh+'</div>'+
+                '<div class="rueck"></div>';
+    wo.appendChild(d);
+    var btns=d.querySelectorAll('.opt button'), rb=d.querySelector('.rueck');
+    function paint(){
+      var e=state.erst[idx];
+      if(e===undefined) return;
+      var gew=d.getAttribute('data-gew');
+      for(var i=0;i<btns.length;i++){
+        btns[i].disabled=true;
+        if(i===loesIdx) btns[i].className='loesung';
+        if(String(i)===gew) btns[i].className=(e===1?'gewaehlt-ok':'gewaehlt-no');
+      }
+      d.className='frage '+(e===1?'richtig':'falsch');
+      rb.className='rueck zeig '+(e===1?'ok':'no');
+      rb.innerHTML=(e===1?hinweisOk:hinweisNo);
+    }
+    for(var i=0;i<btns.length;i++) btns[i].addEventListener('click',function(ev){
+      var i=parseInt(ev.currentTarget.getAttribute('data-i'),10);
+      if(state.erst[idx]!==undefined) return;
+      d.setAttribute('data-gew',String(i));
+      state.ant=state.ant||{}; state.ant[idx]=String(i);
+      setBit(idx,i===loesIdx); paint();
+    });
+    if(state.erst[idx]!==undefined){
+      var alt=(state.ant&&state.ant[idx]!==undefined)?parseInt(state.ant[idx],10):-1;
+      for(var j=0;j<btns.length;j++) btns[j].disabled=true;
+      d.className='frage '+(state.erst[idx]===1?'richtig':'falsch');
+      rb.className='rueck zeig '+(state.erst[idx]===1?'ok':'no');
+      rb.innerHTML=(state.erst[idx]===1?hinweisOk:hinweisNo)+
+        '<span class="wo">Gewertet ist der erste Versuch, den diese Karte schon hinter sich hat.</span>';
+      if(loesIdx>=0) btns[loesIdx].className='loesung';
+      if(alt>=0) btns[alt].className=(state.erst[idx]===1?'gewaehlt-ok':'gewaehlt-no');
+    }
+  }
+
+  /* --- Baukasten: Zahlenfrage --- */
+  function frageZahl(wo,idx,nr,html,soll,einheit,tol,hinweisOk,hinweisNo){
+    var d=document.createElement('div'); d.className='frage';
+    d.innerHTML='<div class="txt"><span class="nr">'+nr+'</span><span>'+html+'</span></div>'+
+      '<div class="zahl"><input type="text" inputmode="decimal" autocomplete="off" placeholder="Ergebnis">'+
+      '<span class="eh">'+einheit+'</span>'+
+      '<button class="knopf" type="button" style="padding:11px 16px;min-height:46px">Pr&uuml;fen</button></div>'+
+      '<div class="rueck"></div>';
+    wo.appendChild(d);
+    var inp=d.querySelector('input'), btn=d.querySelector('button'), rb=d.querySelector('.rueck');
+    function zeig(ok,zusatz){
+      d.className='frage '+(ok?'richtig':'falsch');
+      rb.className='rueck zeig '+(ok?'ok':'no');
+      rb.innerHTML=(ok?hinweisOk:hinweisNo)+(zusatz||'');
+    }
+    btn.addEventListener('click',function(){
+      var v=parseNum(inp.value);
+      if(v===null){rb.className='rueck zeig no';rb.innerHTML='Trage eine Zahl ein, z.&nbsp;B. 10,42.';return;}
+      var ok=Math.abs(v-soll)<=tol;
+      if(state.erst[idx]===undefined){state.ant=state.ant||{};state.ant[idx]=inp.value;}
+      var erst=setBit(idx,ok);
+      zeig(ok, erst?'':'<span class="wo">Gewertet ist der erste Versuch. Weiterrechnen lohnt sich trotzdem.</span>');
+    });
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();btn.click();}});
+    if(state.erst[idx]!==undefined){
+      if(state.ant&&state.ant[idx]!==undefined) inp.value=state.ant[idx];
+      zeig(state.erst[idx]===1,'<span class="wo">Gewertet ist der erste Versuch ('+
+        esc((state.ant&&state.ant[idx])||'\u2013')+'), den diese Karte schon hinter sich hat.</span>');
+    }
+  }
+
+  /* --- Aufbau --- */
+  function aufbauen(){
+    T=makeTasks(kennung,pw); vt=variantTag(kennung,pw);
+    q('a_name').textContent=name||('Karte '+kennung);
+    q('a_kenn').textContent=kennung;
+    q('a_vt').textContent=vt;
+    load();
+
+    /* Teil 1 */
+    var wa=q('teilA'); wa.innerHTML='';
+    T.A.forEach(function(it,i){
+      var opts=['Wetter','Witterung','Klima'];
+      var li=['W','Wi','K'].indexOf(it.loesung);
+      frageAuswahl(wa,i,(i+1)+'.',
+        '<span class="zitat">&bdquo;'+esc(it.text)+'&ldquo;</span>',opts,li,
+        'Richtig: <strong>'+LABELS[it.loesung]+'</strong>.',
+        'Das ist <strong>'+LABELS[it.loesung]+'</strong>. Pr&uuml;fe als Erstes den Zeitraum: '+
+        'ein Zeitpunkt oder Tag, einige Tage bis Wochen, oder ein Mittel &uuml;ber Jahrzehnte?');
+    });
+
+    /* Teil 2: Tabelle */
+    var tabs='';
+    for(var blk=0;blk<2;blk++){
+      var rows='<tr><th>Jahr</th><th>&vartheta; in &deg;C</th></tr>';
+      for(var i=blk*5;i<blk*5+5;i++)
+        rows+='<tr><td>'+(T.B.j0+i)+'</td><td>'+fmt(T.B.werte[i])+'</td></tr>';
+      tabs+='<table class="mess">'+rows+'</table>';
+    }
+    q('messtab').innerHTML=tabs;
+    var wb=q('teilB'); wb.innerHTML='';
+    frageZahl(wb,4,'5.','Berechne das <strong>arithmetische Mittel</strong> dieser zehn Jahreswerte. '+
+      'Runde auf zwei Stellen nach dem Komma.',T.B.mittel,'&deg;C',0.05,
+      'Richtig. Das ist ein Mittel &uuml;ber zehn Jahre &ndash; ein Klimawert im amtlichen Sinn ist es damit '+
+      'noch nicht, daf&uuml;r braucht es 30&nbsp;Jahre.',
+      'Noch nicht. Alle zehn Werte addieren, dann durch 10 teilen. Rechne die Summe im Heft '+
+      'schriftlich, damit der Fehler sichtbar wird.');
+    frageZahl(wb,5,'6.','Berechne die <strong>Spannweite</strong> der Reihe, also gr&ouml;&szlig;ter '+
+      'Wert minus kleinster Wert.',T.B.spanne,'K',0.05,
+      'Richtig. Die Spannweite zeigt die Streuung &ndash; ein Mittelwert allein verschweigt sie.',
+      'Noch nicht. Suche zuerst das Maximum und das Minimum in deiner Zeile und bilde dann die Differenz.');
+
+    /* Teil 3 */
+    var wc=q('teilC'); wc.innerHTML='';
+    frageZahl(wc,6,'7.','An deiner Station betr&auml;gt das Mittel der Normalperiode 1961&ndash;1990 '+
+      '<strong>'+fmt(T.C.alt)+'&nbsp;&deg;C</strong>, das der Periode 1991&ndash;2020 '+
+      '<strong>'+fmt(T.C.neu)+'&nbsp;&deg;C</strong>. Um wie viel Kelvin ist die neuere Periode w&auml;rmer?',
+      T.C.diff,'K',0.05,
+      'Richtig. Eine Temperatur<em>differenz</em> gibt man in Kelvin an, nicht in &deg;C.',
+      'Noch nicht. Neuere Periode minus &auml;ltere Periode &ndash; und das Ergebnis ist eine Differenz, '+
+      'also in Kelvin.');
+
+    /* Teil 4 */
+    var wd=q('teilD'); wd.innerHTML='';
+    frageAuswahl(wd,7,'8.','Diese Schlagzeile ist dir zugeteilt:<br>'+
+      '<span class="zitat">'+esc(T.D.zeile)+'</span><br>Welcher Einwand ist fachlich tragf&auml;hig?',
+      T.D.opt.map(esc),T.D.loesung,
+      'Richtig. Der Einwand nennt den fachlichen Grund, nicht nur ein Gef&uuml;hl.',
+      'Nicht dieser. Pr&uuml;fe bei jeder Antwort: Wird eine <em>Gr&ouml;&szlig;e</em>, ein '+
+      '<em>Zeitraum</em> oder ein <em>Szenario</em> benannt? Nur dann ist es ein Fach-Einwand.');
+
+    paintStand();
+    q('tor').style.display='none';
+    q('torfoot').style.display='none';
+    q('app').style.display='block';
+  }
+
+  /* --- Abgabecode --- */
+  q('erzeugen').addEventListener('click',function(){
+    if(beantwortet()<8){q('nochoffen').className='meld no zeig';return;}
+    q('nochoffen').className='meld no';
+    var bits=(state.bits & 0xFF) | ((state.fehl & 0x0F)<<8);
+    q('codetext').textContent=buildCode(kennung,pw,bits);
+    q('codebox').className='verst zeig';
+  });
+  q('reset').addEventListener('click',function(){
+    if(!confirm('Alle Antworten dieser Karte loeschen und neu anfangen?')) return;
+    state={bits:0,erst:{},fehl:0,ant:{}}; save();
+    q('codebox').className='verst'; aufbauen();
+  });
+
+  /* --- Start: wechselt die Karte im offenen Tab, laedt die Seite neu --- */
+  window.addEventListener('hashchange',function(){location.reload();});
+
+  /* --- Start --- */
+  function torOeffnen(){
+    q('kartefehlt').style.display='none';
+    q('karteda').style.display='block';
+    q('t_name').textContent=name||('Karte '+kennung);
+    q('t_kenn').textContent=kennung;
+    q('pw').focus();
+  }
+  if(!ausFragment()){
+    q('kartefehlt').style.display='block';
+    q('knrok').addEventListener('click',function(){
+      var v=(q('knr').value||'').replace(/[^0-9]/g,'');
+      if(v.length===1) v='0'+v;
+      if(v.length!==2||v==='00'){q('knr').focus();return;}
+      kennung=v; name=''; torOeffnen();
+    });
+    q('knr').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();q('knrok').click();}});
+  } else {
+    torOeffnen();
+  }
+  q('start').addEventListener('click',function(){
+    if(!kennung) return;
+    var v=q('pw').value;
+    if(h32(normPw(v))!==PWHASH){q('pwfehler').className='meld no zeig';return;}
+    q('pwfehler').className='meld no';
+    pw=v; aufbauen();
+  });
+  q('pw').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();q('start').click();}});
+})();
+</script>
+</body>
+</html>
