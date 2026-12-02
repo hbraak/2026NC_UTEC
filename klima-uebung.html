@@ -194,8 +194,10 @@
     <div class="meld no" id="nochoffen">Es sind noch nicht alle acht Aufgaben beantwortet.</div>
     <div class="verst" id="codebox">
       <div class="code" id="codetext">&ndash;</div>
-      <p style="font-size:.93em">Diesen Code ins Heft schreiben, zusammen mit dem Rechenweg aus
-      Teil&nbsp;2 und Teil&nbsp;3. Der Rechenweg z&auml;hlt, nicht der Code allein.</p>
+      <div id="codeqr" style="margin:14px 0;text-align:center"></div>
+      <p style="font-size:.93em">Den Code ins Heft schreiben, zusammen mit dem Rechenweg aus
+      Teil&nbsp;2 und Teil&nbsp;3 &ndash; der Rechenweg z&auml;hlt, nicht der Code allein.
+      Das Bild dar&uuml;ber wird am Pult eingescannt, lass es daf&uuml;r auf dem Display stehen.</p>
     </div>
   </div>
 
@@ -215,6 +217,7 @@
 </div>
 
 </div>
+<script src="vendor/qrcode.min.js"></script>
 <script>
 /* ===== GEMEINSAMER CODEC - identisch in klima-uebung.html und pruefcode.html ===== */
 function h32(str){let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h>>>0;}
@@ -512,7 +515,14 @@ function makeTasks(kennung,pw){
     if(beantwortet()<8){q('nochoffen').className='meld no zeig';return;}
     q('nochoffen').className='meld no';
     var bits=(state.bits & 0xFF) | ((state.fehl & 0x0F)<<8);
-    q('codetext').textContent=buildCode(kennung,pw,bits);
+    var code=buildCode(kennung,pw,bits);
+    q('codetext').textContent=code;
+    try{
+      var qr=qrcode(0,'M'); qr.addData(code); qr.make();
+      q('codeqr').innerHTML=qr.createImgTag(7,10);
+      var img=q('codeqr').querySelector('img');
+      if(img){img.style.maxWidth='230px';img.style.width='100%';img.style.height='auto';img.alt='Abgabecode als QR-Bild';}
+    }catch(e){ q('codeqr').innerHTML=''; }
     q('codebox').className='verst zeig';
   });
   q('reset').addEventListener('click',function(){
