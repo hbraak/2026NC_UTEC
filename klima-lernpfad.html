@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lernpfad Klima | UTEC 11NC</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#f5f7fa;color:#1e293b;
+       line-height:1.6;padding:16px 14px 60px;-webkit-text-size-adjust:100%}
+  .wrap{max-width:720px;margin:0 auto}
+  header{background:#fff;border-radius:15px;padding:22px 20px;margin-bottom:18px;
+         box-shadow:0 2px 10px rgba(0,0,0,.08);text-align:center}
+  header h1{font-size:1.3em;color:#00695c;margin-bottom:6px;line-height:1.3}
+  header .sub{color:#64748b;font-size:.95em}
+  .intro{background:#f0fdfa;border-left:4px solid #00695c;border-radius:8px;
+         padding:14px 16px;margin-bottom:20px;font-size:.94em;color:#134e4a}
+  .intro p+p{margin-top:9px}
+  .fort{background:#fff;border-radius:15px;padding:18px 20px;margin-bottom:22px;
+        box-shadow:0 2px 10px rgba(0,0,0,.08);position:sticky;top:0;z-index:5}
+  .fort .kopf{display:flex;justify-content:space-between;align-items:baseline;
+              font-size:.9em;font-weight:600;color:#475569;margin-bottom:8px;gap:10px}
+  .bar{height:14px;border-radius:999px;background:#e2e8f0;overflow:hidden;display:flex}
+  .bar span{height:100%;display:block;transition:width .35s}
+  .bar .gruen{background:#16a34a}
+  .bar .gelb{background:#eab308}
+  .fort .legende{margin-top:9px;font-size:.8em;color:#64748b;text-align:center}
+  .etappe{background:#fff;border-radius:15px;padding:20px;margin-bottom:20px;
+          box-shadow:0 2px 10px rgba(0,0,0,.08);scroll-margin-top:110px}
+  .etappe h2{font-size:1.1em;color:#00695c;margin-bottom:3px;line-height:1.35}
+  .etappe .termin{color:#64748b;font-size:.9em;margin-bottom:12px}
+  .blattlink{display:inline-flex;align-items:center;gap:8px;background:#e0f2f1;color:#00695c;
+             text-decoration:none;font-weight:600;font-size:.88em;border-radius:10px;
+             padding:11px 15px;margin-bottom:16px;min-height:44px}
+  .item{border:1px solid #e2e8f0;border-radius:10px;margin-bottom:10px;overflow:hidden}
+  .item.s3{border-color:#86efac;background:#f6fef9}
+  .item.s2{border-color:#fde68a;background:#fffdf4}
+  .item .zeile{padding:12px 14px}
+  .item .kann{font-weight:600;font-size:.95em;display:flex;gap:9px}
+  .item .kann .nr{flex:0 0 auto;color:#00695c;font-weight:700}
+  .stufen{display:flex;gap:6px;margin-top:11px;flex-wrap:wrap}
+  .stufen button{flex:1 1 90px;min-height:44px;border:2px solid #e2e8f0;background:#fff;
+                 border-radius:9px;font:inherit;font-size:.82em;font-weight:600;color:#64748b;
+                 cursor:pointer;padding:6px 4px}
+  .stufen button.an1{border-color:#dc2626;background:#fef2f2;color:#991b1b}
+  .stufen button.an2{border-color:#eab308;background:#fefce8;color:#854d0e}
+  .stufen button.an3{border-color:#16a34a;background:#f0fdf4;color:#15803d}
+  details.wie{border-top:1px solid #f1f5f9}
+  details.wie summary{cursor:pointer;padding:11px 14px;font-size:.87em;font-weight:600;
+          color:#0f766e;background:#f8fafc;list-style:none;display:flex;align-items:center;
+          gap:9px;min-height:44px}
+  details.wie summary::-webkit-details-marker{display:none}
+  details.wie summary::before{content:"\25B8";color:#0f766e;transition:transform .2s;flex:0 0 auto}
+  details.wie[open] summary::before{transform:rotate(90deg)}
+  details.wie .inhalt{padding:4px 15px 15px;font-size:.92em;color:#334155}
+  details.wie .inhalt p{margin-top:9px}
+  details.wie .inhalt ul{margin:9px 0 0 19px}
+  details.wie .inhalt li{margin-bottom:5px}
+  .formel{background:#f8fafc;border-radius:8px;padding:10px 12px;margin:9px 0;
+          overflow-x:auto;line-height:1.9}
+  .check{margin-top:14px;background:#eef2ff;border-left:4px solid #3949ab;border-radius:8px;
+         padding:13px 15px;font-size:.91em;color:#1e1b4b}
+  .check a{display:inline-block;margin-top:9px;background:#3949ab;color:#fff;text-decoration:none;
+           border-radius:9px;padding:11px 18px;font-weight:600;font-size:.95em;min-height:44px}
+  .test{background:#fff;border-radius:15px;padding:20px;margin-bottom:20px;
+        box-shadow:0 2px 10px rgba(0,0,0,.08);border-top:5px solid #c62828}
+  .test h2{font-size:1.1em;color:#c62828;margin-bottom:10px}
+  .test ul{margin:10px 0 0 19px;font-size:.93em}
+  .test li{margin-bottom:5px}
+  .warn{background:#fef2f2;border-left:4px solid #dc2626;border-radius:8px;
+        padding:11px 13px;margin:12px 0;font-size:.92em;color:#7f1d1d}
+  .merk{background:#f0fdfa;border-left:4px solid #0f766e;border-radius:8px;
+        padding:11px 13px;margin:12px 0;font-size:.92em}
+  .foot{text-align:center;margin-top:26px}
+  .foot a.zurueck{display:inline-block;background:#00695c;color:#fff;text-decoration:none;
+          border-radius:10px;padding:14px 24px;font-weight:600;font-size:.95em;min-height:48px}
+  .foot button.reset{margin-top:14px;display:inline-block;background:#fff;border:2px solid #e2e8f0;
+          color:#64748b;border-radius:10px;padding:12px 20px;font:inherit;font-size:.88em;
+          font-weight:600;cursor:pointer;min-height:44px}
+  .foot .hint{display:block;margin-top:14px;color:#64748b;font-size:.88em}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>&#127757; Lernpfad Klima</h1>
+  <div class="sub">UTEC 11NC &middot; Dezember 2026 &middot; drei Etappen bis zum Test</div>
+</header>
+
+<div class="intro">
+  <p>Diese Seite ist <strong>deine</strong> Liste, nicht meine. Für jeden Punkt entscheidest du selbst:
+  <em>noch nicht</em>, <em>fast</em> oder <em>sicher</em>. Deine Einschätzung bleibt nur auf deinem Gerät
+  gespeichert &mdash; ich sehe sie nicht, es gibt dafür keine Note.</p>
+  <p>Hinter jedem Punkt steht aufklappbar, <strong>wie</strong> du ihn lernen kannst: welcher Teil welches
+  Blatts, welche Aufgabe, welcher Satz. Darum geht es auf dieser Seite: dass du weißt, was du schon kannst,
+  und beim Rest weißt, wo du anfangen musst.</p>
+</div>
+
+<div class="fort">
+  <div class="kopf"><span>Dein Stand</span><span id="zahl">0 von 22 sicher</span></div>
+  <div class="bar"><span class="gruen" id="bgruen" style="width:0%"></span><span class="gelb" id="bgelb" style="width:0%"></span></div>
+  <div class="legende">grün = sicher &middot; gelb = fast &middot; grau = noch offen</div>
+</div>
+
+<div class="etappe" id="e1">
+  <h2>Etappe 1 &mdash; Wetter oder Klima?</h2>
+  <div class="termin">Donnerstag, 03.12.2026</div>
+  <a class="blattlink" href="20261203_AB_Klima1_Wetter_oder_Klima.pdf">&#128196; Arbeitsblatt 1 öffnen (PDF)</a>
+
+  <div class="item" data-id="A1">
+    <div class="zeile">
+      <div class="kann"><span class="nr">A1</span><span>Ich kann Wetter, Witterung und Klima an eigenen Beispielen unterscheiden.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Blatt 1, Teil 1. Der Unterschied ist nur der <strong>Zeitraum</strong>:</p>
+      <ul>
+        <li><strong>Wetter</strong> &mdash; Zustand der Atmosphäre jetzt bis wenige Tage.</li>
+        <li><strong>Witterung</strong> &mdash; der Charakter von Tagen bis Wochen („ein nasser November").</li>
+        <li><strong>Klima</strong> &mdash; die Statistik über 30 Jahre: Mittelwerte <em>und</em> Streuung.</li>
+      </ul>
+      <p>Prüfe dich selbst: nimm drei Sätze aus den Nachrichten und entscheide, was gemeint ist. Wenn du
+      sagen kannst, <em>warum</em> ein warmer Tag kein Klima ist, sitzt der Punkt.</p>
+    </div></details>
+  </div>
+
+  <div class="item" data-id="A2">
+    <div class="zeile">
+      <div class="kann"><span class="nr">A2</span><span>Ich kann erklären, warum Klima über 30&nbsp;Jahre definiert ist, und was eine Bezugsperiode ist.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Blatt 1, Teil 1 und die Infobox zur WMO. 30&nbsp;Jahre ist eine <strong>Vereinbarung</strong>
+      der Weltorganisation für Meteorologie, kein Naturgesetz: lang genug, dass einzelne Ausreißerjahre
+      im Mittel untergehen, kurz genug, dass die Periode noch etwas über die heutige Zeit sagt.</p>
+      <p>Die beiden Bezugsperioden auf dem Blatt sind 1961&ndash;1990 und 1991&ndash;2020. Merke dir:
+      <em>jede</em> Abweichung braucht die Angabe, auf welche Periode sie sich bezieht &mdash; sonst
+      ist die Zahl wertlos.</p>
+    </div></details>
+  </div>
+
+  <div class="item" data-id="A3">
+    <div class="zeile">
+      <div class="kann"><span class="nr">A3</span><span>Ich kann aus einer Tabelle von Jahresmitteln ein Dekadenmittel berechnen.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Blatt 1, Teil 2 mit den Düsseldorfer Messwerten. Das ist nur ein Mittelwert &mdash; zehn Werte
+      addieren, durch zehn teilen. Die Rechenfalle ist das <strong>Runden</strong>: erst am Ende runden,
+      und auf zwei Stellen nach dem Komma, weil die Messwerte selbst so genau angegeben sind.</p>
+      <div class="formel">1970er: 10,26&nbsp;°C &middot; 1980er: 10,39 &middot; 1990er: 10,74 &middot;
+      2000er: 11,12 &middot; 2010er: 11,18 &middot; 2020er: 11,97&nbsp;°C</div>
+      <p>Kontrolle: rechne ein Dekadenmittel nach, das auf dem Blatt schon steht. Kommt dasselbe heraus,
+      kannst du es.</p>
+    </div></details>
+  </div>
+
+  <div class="item" data-id="A4">
+    <div class="zeile">
+      <div class="kann"><span class="nr">A4</span><span>Ich kann einen Trend in Kelvin pro Jahrzehnt angeben und ihn richtig benennen.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Blatt 1, Teil 2c. Ein Trend ist eine <strong>Steigung</strong> &mdash; dasselbe Steigungsdreieck
+      wie im U-I-Diagramm bei der Elektrotechnik, nur sind die Achsen jetzt Jahr und Temperatur.</p>
+      <div class="formel">Trend = Änderung der Temperatur / Änderung der Zeit &nbsp;&asymp;&nbsp;
+      0,31&nbsp;K pro Jahrzehnt</div>
+      <div class="merk">Sprich es laut aus: „etwa 0,31&nbsp;Kelvin pro Jahrzehnt, Station Düsseldorf,
+      1970 bis 2025." Größe, Einheit, Ort, Zeitraum &mdash; vier Angaben, keine davon darfst du weglassen.</div>
+    </div></details>
+  </div>
+
+  <div class="item" data-id="A5">
+    <div class="zeile">
+      <div class="kann"><span class="nr">A5</span><span>Ich kann begründen, warum ein einzelnes kaltes Jahr den Trend nicht widerlegt.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Blatt 1, Teil 3. Das ist der wichtigste Gedanke des ganzen Blatts: <strong>Signal und
+      Schwankung</strong>. Zwischen den Bezugsperioden liegen 0,69&nbsp;K Unterschied &mdash; das ist
+      das Signal. Einzelne Jahre schwanken aber von 8,99&nbsp;°C (1996) bis 12,32&nbsp;°C (2022),
+      also um 3,33&nbsp;K.</p>
+      <div class="formel">3,33&nbsp;K / 0,69&nbsp;K &asymp; 4,8</div>
+      <p>Die Schwankung ist also fast fünfmal so groß wie das Signal. Deshalb braucht man die 30&nbsp;Jahre:
+      Einzeljahre sagen über den Trend gar nichts &mdash; in <em>keine</em> der beiden Richtungen.
+      Ein Rekordsommer beweist ihn genauso wenig wie ein Kältewinter ihn widerlegt.</p>
+    </div></details>
+  </div>
+
+  <div class="item" data-id="A6">
+    <div class="zeile">
+      <div class="kann"><span class="nr">A6</span><span>Ich kann bei jeder Klimazahl sagen: welche Größe, welche Einheit, welcher Zeitraum, welcher Ort.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Das ist keine Aufgabe, das ist eine <strong>Gewohnheit</strong>. Übe sie an jeder Zahl, die dir
+      auf den drei Blättern begegnet. Eine Zahl ohne diese vier Angaben ist in der Physik keine Aussage.</p>
+      <div class="warn">Typischer Fehler: „es ist 1,1 Grad wärmer geworden" &mdash; wärmer <em>als wann</em>,
+      und <em>wo</em>? Global oder in Düsseldorf? Das ist ein Unterschied um mehr als den Faktor zwei.</div>
+    </div></details>
+  </div>
+
+  <div class="check">
+    <strong>Checkpoint 1.</strong> Sechs Fragen zu Etappe&nbsp;1 &mdash; mit Begründung zu jeder Antwort.
+    <br><a href="klima-quiz.html#r1">Checkpoint 1 starten &rarr;</a>
+  </div>
+</div>
+
+<div class="etappe" id="e2">
+  <h2>Etappe 2 &mdash; Methoden und Daten der Klimaforschung</h2>
+  <div class="termin">Donnerstag, 10.12.2026</div>
+  <a class="blattlink" href="20261210_AB_Klima2_Methoden_und_Daten.pdf">&#128196; Arbeitsblatt 2 öffnen (PDF)</a>
+
+  <div class="item" data-id="B1">
+    <div class="zeile">
+      <div class="kann"><span class="nr">B1</span><span>Ich kann die vier Datenfamilien nennen und zu jeder ein Beispiel geben.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Blatt 2, Teil 1. Vier Familien, vier Stichworte:</p>
+      <ul>
+        <li><strong>Stationsnetz</strong> &mdash; Thermometer am Boden, bei uns der DWD.</li>
+        <li><strong>Satelliten</strong> &mdash; Mikrowellenmessung von oben, durchgehend seit Ende 1978.</li>
+        <li><strong>Argo</strong> &mdash; Schwimmer im Ozean, 0 bis 2000&nbsp;m, Zyklus 10&nbsp;Tage.</li>
+        <li><strong>Proxydaten</strong> &mdash; indirekte Spuren: Eisbohrkern, Jahresring, Sediment.</li>
+      </ul>
+      <p>Decke die Tabelle auf dem Blatt ab und schreibe die vier aus dem Kopf hin. Das ist reines
+      Auswendigwissen &mdash; in zehn Minuten machbar.</p>
+    </div></details>
+  </div>
+
+  <div class="item" data-id="B2">
+    <div class="zeile">
+      <div class="kann"><span class="nr">B2</span><span>Ich kann zu jeder Datenfamilie sagen, was sie gut kann und wo ihre Grenze liegt.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Blatt 2, Teil 1, die letzte Spalte der Tabelle. Das ist der Punkt, an dem aus Auswendiglernen
+      Verstehen wird. Jede Methode hat einen Preis:</p>
+      <ul>
+        <li>Stationen messen genau, aber nur an ihrem Punkt &mdash; und Städte wachsen um sie herum.</li>
+        <li>Satelliten messen flächendeckend, aber nur über Jahrzehnte und nicht direkt die Lufttemperatur.</li>
+        <li>Argo messen den Ozean, aber nur bis 2000&nbsp;m und erst seit etwa 2007 flächendeckend.</li>
+        <li>Proxys reichen weit zurück, haben aber eine schlechte Zeitauflösung und müssen kalibriert werden.</li>
+      </ul>
+      <div class="merk">Faustregel für die ganze Reihe: <strong>Jede Messung hat eine Grenze. Wer die Grenze
+      nicht mitnennt, verkauft dir etwas.</strong></div>
+    </div></details>
+  </div>
+
+  <div class="item" data-id="B3">
+    <div class="zeile">
+      <div class="kann"><span class="nr">B3</span><span>Ich kann erklären, was ein Proxy ist, und zwei Proxys mit ihrer Reichweite nennen.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Blatt 2, Teil 1, die Fußnote unter der Tabelle. Ein <strong>Proxy</strong> ist ein Stellvertreter:
+      man messe nicht die Temperatur, sondern etwas, das von ihr abhängt.</p>
+      <ul>
+        <li><strong>EPICA Dome C</strong>, Antarktis: 3270&nbsp;m Bohrkern, reicht 800&nbsp;000&nbsp;Jahre
+        zurück. Die eingeschlossene Luft liefert den CO<sub>2</sub>-Gehalt direkt &mdash; 172 bis 300&nbsp;ppm
+        in dieser ganzen Zeit.</li>
+        <li><strong>Hohenheimer Jahresringkalender</strong>: etwa 12&nbsp;500&nbsp;Jahre, aus überlappenden
+        Eichen- und Kiefernstämmen.</li>
+      </ul>
+      <div class="warn">Und die Grenze gleich mitlernen: das <strong>Divergenzproblem</strong>. Seit der
+      Mitte des 20.&nbsp;Jahrhunderts folgen manche Jahresringreihen der gemessenen Temperatur nicht mehr
+      so, wie sie es vorher taten. Das ist ein offenes Problem der Forschung &mdash; und ein gutes Beispiel
+      dafür, dass Fachleute ihre eigenen Methoden kritisieren.</div>
+    </div></details>
+  </div>
+
+  <div class="item" data-id="B4">
+    <div class="zeile">
+      <div class="kann"><span class="nr">B4</span><span>Ich kann die Strahlungsbilanz der Erde aufstellen und die Gleichgewichtstemperatur rechnen.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Blatt 2, Teil 2 &mdash; die einzige größere Rechnung der ganzen Reihe, und die solltest du
+      von Hand können. Drei Schritte:</p>
+      <div class="formel">
+        1) Aufgenommen: &nbsp;E = S &middot; (1 &minus; &alpha;) / 4<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;= 1361&nbsp;W/m² &middot; 0,70 / 4 = 238,2&nbsp;W/m²<br><br>
+        2) Abgegeben: &nbsp;E = &sigma; &middot; T<sup>4</sup><br><br>
+        3) Gleichsetzen und umstellen: &nbsp;T = (E / &sigma;)<sup>1/4</sup> = 254,6&nbsp;K = &minus;18,6&nbsp;°C
+      </div>
+      <p>Zwei Dinge musst du erklären können: <strong>warum durch 4</strong> (die Sonne beleuchtet eine
+      Kreisfläche &pi;r², abgestrahlt wird über die ganze Kugelfläche 4&pi;r²) und <strong>was die Albedo
+      &alpha; ist</strong> (der zurückgeworfene Anteil, hier 0,30).</p>
+      <div class="merk">&sigma; = 5,67&nbsp;&middot;&nbsp;10<sup>&minus;8</sup>&nbsp;W/(m²K<sup>4</sup>).
+      Und rechne in <strong>Kelvin</strong> &mdash; die vierte Potenz von einer Celsius-Zahl ist schlicht
+      falsch.</div>
+    </div></details>
+  </div>
+
+  <div class="item" data-id="B5">
+    <div class="zeile">
+      <div class="kann"><span class="nr">B5</span><span>Ich kann sagen, was die Zahl 33&nbsp;K bedeutet &mdash; und warum man sie auf ganze Kelvin rundet.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Blatt 2, Teil 2c. Die 33&nbsp;K sind eine <strong>Differenz</strong>: gemessene mittlere
+      Bodentemperatur minus gerechnete Gleichgewichtstemperatur.</p>
+      <div class="formel">287,6&nbsp;K &minus; 254,6&nbsp;K &asymp; 33&nbsp;K</div>
+      <p>Warum nicht 33,0 oder 33,04? Weil der absolute globale Mittelwert selbst nur auf etwa
+      &plusmn;0,5&nbsp;K bekannt ist. Mehr Stellen hinzuschreiben, als die ungenauste Eingangsgröße
+      hergibt, ist ein <strong>Rechenfehler</strong>, auch wenn der Taschenrechner sie anzeigt.</p>
+      <p>Dazu gehört die Vorsichtsbox auf dem Blatt: diese Rechnung ist ein <strong>Nullmodell</strong>.
+      Sie zeigt, dass es einen Effekt geben muss &mdash; sie sagt nicht, wie groß er in Zukunft wird.</p>
+    </div></details>
+  </div>
+
+  <div class="item" data-id="B6">
+    <div class="zeile">
+      <div class="kann"><span class="nr">B6</span><span>Ich kann die Mauna-Loa-Kurve lesen: Sägezahn, Anstieg und Wachstumsrate.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Blatt 2, Teil 3. Drei Sachen stecken in einer Kurve:</p>
+      <ul>
+        <li><strong>Sägezahn</strong> &mdash; die Jahresschwankung. Im Sommer der Nordhalbkugel nehmen
+        Pflanzen CO<sub>2</sub> auf, im Winter geben die Böden es ab. Mauna Loa liegt nördlich, deshalb
+        sieht man das Atmen der Landvegetation.</li>
+        <li><strong>Anstieg</strong> &mdash; 1959: 315,98&nbsp;ppm, 2025: 427,35&nbsp;ppm.</li>
+        <li><strong>Wachstumsrate</strong> &mdash; und die wird selbst größer: um 1960 etwa 0,88&nbsp;ppm
+        pro Jahr, im Zeitraum 2015 bis 2025 etwa 2,64&nbsp;ppm pro Jahr.</li>
+      </ul>
+      <p>Bezogen auf 278&nbsp;ppm vor der Industrialisierung sind 427&nbsp;ppm ein Faktor 1,54, also
+      rund <strong>+54&nbsp;%</strong>. Rechne das einmal selbst nach, dann vergisst du es nicht.</p>
+    </div></details>
+  </div>
+
+  <div class="item" data-id="B7">
+    <div class="zeile">
+      <div class="kann"><span class="nr">B7</span><span>Ich kann erklären, was ein Klimamodell ist: Gitter, Parametrisierung, Ensemble.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Blatt 2, Teil 4. Ein Klimamodell rechnet Physik auf einem <strong>Gitter</strong> &mdash;
+      Maschenweite typisch 50 bis 100&nbsp;km. Alles, was kleiner ist als eine Masche, kann es nicht
+      auflösen: einzelne Wolken, Gewitter, Turbulenz. Diese Vorgänge werden durch Näherungsformeln
+      ersetzt, das heißt <strong>Parametrisierung</strong>.</p>
+      <p>Weil in diesen Formeln Spielraum steckt, rechnet man nicht ein Modell, sondern viele:
+      ein <strong>Ensemble</strong>. Die Streuung im Ensemble <em>ist</em> ein Teil der angegebenen
+      Unsicherheit.</p>
+      <div class="merk">Das ist der Punkt, an dem die Vorlesung in Hamburg angeknüpft hat: dass dort
+      offen gesagt wurde, mit Modellen zu arbeiten heißt, mit Näherungen zu arbeiten &mdash; und dass
+      man die Näherung benennen muss. Genau so arbeitet Physik.</div>
+    </div></details>
+  </div>
+
+  <div class="item" data-id="B8">
+    <div class="zeile">
+      <div class="kann"><span class="nr">B8</span><span>Ich kann Prognose, Projektion und Szenario unterscheiden.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Blatt 2, Teil 4, die Sprachbox. Das ist der wichtigste Begriffsunterschied der Reihe:</p>
+      <ul>
+        <li><strong>Prognose</strong> &mdash; „so wird es kommen". Wettervorhersage für Freitag.</li>
+        <li><strong>Szenario</strong> &mdash; eine <em>Annahme</em> über menschliches Handeln:
+        wie viel wird verbrannt, wie viel aufgeforstet.</li>
+        <li><strong>Projektion</strong> &mdash; „<em>wenn</em> dieses Szenario, <em>dann</em> dieses
+        Ergebnis". Eine Wenn-dann-Aussage, keine Vorhersage.</li>
+      </ul>
+      <div class="warn">Deshalb ist der Satz „das Modell hat sich geirrt" oft falsch gestellt: wenn das
+      <em>Szenario</em> nicht eingetreten ist, hat das Modell genau das geliefert, wonach man es gefragt
+      hat. Darauf kommen wir in Etappe&nbsp;3 beim Punkt RCP8.5 zurück.</div>
+    </div></details>
+  </div>
+
+  <div class="check">
+    <strong>Checkpoint 2.</strong> Sieben Fragen zu Etappe&nbsp;2, inklusive einer Rechenaufgabe.
+    <br><a href="klima-quiz.html#r2">Checkpoint 2 starten &rarr;</a>
+  </div>
+</div>
+
+<div class="etappe" id="e3">
+  <h2>Etappe 3 &mdash; IPCC-Berichte lesen und die Sprache prüfen</h2>
+  <div class="termin">Donnerstag, 17.12.2026</div>
+  <a class="blattlink" href="20261217_AB_Klima3_IPCC_und_Sprache.pdf">&#128196; Arbeitsblatt 3 öffnen (PDF)</a>
+
+  <div class="item" data-id="C1">
+    <div class="zeile">
+      <div class="kann"><span class="nr">C1</span><span>Ich kann sagen, was der IPCC ist und was er tut &mdash; und was er nicht tut.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Blatt 3, Teil 1. Der IPCC wurde 1988 von der WMO und dem UN-Umweltprogramm gegründet. Er
+      <strong>bewertet veröffentlichte Literatur</strong> &mdash; er betreibt selbst keine Forschung,
+      er misst nichts und rechnet keine eigenen Modelle.</p>
+      <div class="merk">Ein Satz, mit dem du den Punkt abhaken kannst: „Der IPCC ist kein Forschungsinstitut,
+      sondern ein Gutachtergremium." Wer das verstanden hat, stellt bessere Fragen &mdash; nämlich nach den
+      Studien dahinter.</div>
+    </div></details>
+  </div>
+
+  <div class="item" data-id="C2">
+    <div class="zeile">
+      <div class="kann"><span class="nr">C2</span><span>Ich kann die drei Arbeitsgruppen unterscheiden und eine Frage der richtigen zuordnen.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <ul>
+        <li><strong>WG&nbsp;I</strong> &mdash; physikalische Grundlagen (August 2021).</li>
+        <li><strong>WG&nbsp;II</strong> &mdash; Folgen und Anpassung (Februar 2022).</li>
+        <li><strong>WG&nbsp;III</strong> &mdash; Minderung, also Vermeidung (April 2022).</li>
+      </ul>
+      <p>Übe mit der Aufgabe „aus welcher Arbeitsgruppe?" auf dem Blatt. Die Zuordnung ist nützlicher, als
+      sie klingt: wer wissen will, ob eine Zahl eine <em>Messung</em> oder eine <em>politische
+      Kostenschätzung</em> ist, sieht das an der Arbeitsgruppe.</p>
+    </div></details>
+  </div>
+
+  <div class="item" data-id="C3">
+    <div class="zeile">
+      <div class="kann"><span class="nr">C3</span><span>Ich kann <em>approval</em> und <em>acceptance</em> unterscheiden und sagen, wer für welchen Satz verantwortlich ist.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Blatt 3, Teil 1, Infobox „Drei Stempel". Das ist der Punkt, an dem die meisten Diskussionen
+      aneinander vorbeireden:</p>
+      <ul>
+        <li><strong>approval</strong> &mdash; nur für die Zusammenfassung für die Politik (SPM).
+        Die wird <em>Satz für Satz</em> von den Regierungsdelegationen gebilligt.</li>
+        <li><strong>acceptance</strong> &mdash; für die eigentlichen Kapitel. Die werden
+        <em>nicht im Detail gebilligt</em>; verantwortlich bleiben die Autoren.</li>
+      </ul>
+      <div class="warn">Daraus folgt beides, und du musst beides sagen können: Ja, an der SPM reden
+      Regierungen Satz für Satz mit &mdash; das ist eine echte Angriffsfläche. Nein, das gilt nicht für
+      die Kapitel, und die SPM darf den Kapiteln nicht widersprechen. Wer nur die eine Hälfte sagt,
+      argumentiert unredlich.</div>
+    </div></details>
+  </div>
+
+  <div class="item" data-id="C4">
+    <div class="zeile">
+      <div class="kann"><span class="nr">C4</span><span>Ich kann die kalibrierte Sprache lesen und Wahrscheinlichkeit von Konfidenz trennen.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Blatt 3, Teil 2, die beiden Tabellen. Im IPCC sind das <strong>definierte Fachbegriffe</strong>,
+      keine Stimmungsangaben: <em>very likely</em> heißt 90 bis 100&nbsp;%, <em>likely</em> 66 bis
+      100&nbsp;%, <em>virtually certain</em> 99 bis 100&nbsp;%.</p>
+      <p>Daneben steht die <strong>Konfidenz</strong> in fünf Stufen &mdash; sie sagt, wie gut die
+      Grundlage ist, nicht wie wahrscheinlich das Ereignis.</p>
+      <div class="warn">Der häufigste Denkfehler: <em>low confidence</em> heißt <strong>nicht</strong>
+      „wahrscheinlich falsch". Es heißt „wir wissen es noch nicht gut genug". Beides zu verwechseln ist
+      der beliebteste Trick in beide Richtungen.</div>
+    </div></details>
+  </div>
+
+  <div class="item" data-id="C5">
+    <div class="zeile">
+      <div class="kann"><span class="nr">C5</span><span>Ich kann ein Unsicherheitsintervall vorlesen und erklären &mdash; auch bei einer eigenen Messung.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Blatt 3, Teil 2. Die Erwärmung wird mit 1,09&nbsp;°C angegeben, in Klammern
+      [0,95 bis 1,20]&nbsp;°C. Die Klammer ist nicht Zierde, sie <em>ist</em> die Aussage.</p>
+      <p>Der Transfer zur Elektrotechnik steht auf dem Blatt: wenn du im Praktikum
+      <strong>U = 4,8&nbsp;V &plusmn; 0,2&nbsp;V</strong> aufschreibst, machst du genau dasselbe wie der
+      IPCC. Wer das bei der eigenen Messung versteht, versteht es auch beim Weltklima &mdash; und umgekehrt.</p>
+    </div></details>
+  </div>
+
+  <div class="item" data-id="C6">
+    <div class="zeile">
+      <div class="kann"><span class="nr">C6</span><span>Ich kann Fachwort, Alltagswort und Kampfwort unterscheiden und meine Einordnung begründen.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Blatt 3, Teil 3 &mdash; und dafür gibt es eine eigene Übungsseite, auf der du jedes Wort
+      einsortierst und sofort die Begründung bekommst.</p>
+      <p>Das Prüfkriterium ist hart und einfach: <strong>Steht das Wort im Glossar des Berichts, mit
+      Definition?</strong> Dann ist es ein Fachwort (Strahlungsantrieb, Attribution, Kipppunkt). Steht es
+      nicht drin und bewertet es den Gegner statt die Sache, ist es ein Kampfwort &mdash;
+      in <em>beide</em> Richtungen: Klimakollaps und Klimahysterie, Klimakatastrophe und Klimaschwindel,
+      Klimaleugner.</p>
+      <div class="check" style="margin-top:12px">
+        <strong>Übungsseite.</strong> Zwölf Wörter einsortieren, mit Begründung und Quelle zu jedem.
+        <br><a href="klima-wortcheck.html">Wort-Check starten &rarr;</a>
+      </div>
+    </div></details>
+  </div>
+
+  <div class="item" data-id="C7">
+    <div class="zeile">
+      <div class="kann"><span class="nr">C7</span><span>Ich kann eine Schlagzeile mit der Sechs-Punkte-Prüfliste prüfen.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Blatt 3, Schlussbox. Sechs Fragen, die du an jede Klimameldung stellst:</p>
+      <ul>
+        <li>Welche <strong>Größe</strong>, welche <strong>Einheit</strong>?</li>
+        <li>Welcher <strong>Zeitraum</strong>, welche <strong>Bezugsperiode</strong>?</li>
+        <li>Wird eine <strong>Spannweite</strong> genannt?</li>
+        <li><strong>Gemessen oder gerechnet</strong> &mdash; und wenn gerechnet: welches Szenario?</li>
+        <li>Welche <strong>Quelle</strong>, erreichbar?</li>
+        <li>Wie ist es <strong>formuliert</strong> &mdash; Fachwort oder Kampfwort?</li>
+      </ul>
+      <p>Nimm eine echte Schlagzeile von heute und gehe die sechs Punkte durch. Wenn du nach fünf Minuten
+      sagen kannst, was die Meldung <em>nicht</em> sagt, kannst du diesen Punkt.</p>
+    </div></details>
+  </div>
+
+  <div class="item" data-id="C8">
+    <div class="zeile">
+      <div class="kann"><span class="nr">C8</span><span>Ich kann einen wissenschaftsinternen Kritikpunkt nennen und sagen, warum das keine Leugnung ist.</span></div>
+      <div class="stufen"></div>
+    </div>
+    <details class="wie"><summary>Wie ich das lerne</summary><div class="inhalt">
+      <p>Blatt 3, Teil 4. Vier Beispiele, alle aus begutachteten Fachzeitschriften, alle von Leuten,
+      die selbst Klimaforschung machen: das Szenario RCP8.5 als „business as usual", die zu warmen
+      Modelle („hot models"), die Permafrost-Rückkopplung und der Streit um die AMOC-Datierung.</p>
+      <div class="merk">Und der Unterschied, auf den es ankommt: Wissenschaftliche Kritik benennt eine
+      <strong>konkrete Stelle</strong>, nennt eine <strong>Quelle</strong> und macht einen
+      <strong>besseren Vorschlag</strong>. Leugnung bestreitet das Ganze und nennt keine Stelle.
+      Daran erkennst du den Unterschied &mdash; nicht am Tonfall.</div>
+    </div></details>
+  </div>
+
+  <div class="check">
+    <strong>Checkpoint 3.</strong> Sieben Fragen zu Etappe&nbsp;3 &mdash; der schwierigste Teil, weil es
+    hier nicht um Zahlen geht, sondern um Sätze.
+    <br><a href="klima-quiz.html#r3">Checkpoint 3 starten &rarr;</a>
+  </div>
+</div>
+
+<div class="test">
+  <h2>&#9201; Kurztest am 17.12.2026</h2>
+  <p>Am Ende der letzten Stunde vor den Ferien schreiben wir einen <strong>Kurztest, 20&nbsp;Minuten,
+  20&nbsp;Punkte</strong>. Keine Überraschungen: geprüft wird genau diese Liste, nichts darüber hinaus.</p>
+  <ul>
+    <li>Begriffe sauber trennen: Wetter&nbsp;/&nbsp;Klima, Prognose&nbsp;/&nbsp;Projektion&nbsp;/&nbsp;Szenario,
+    Fachwort&nbsp;/&nbsp;Kampfwort &mdash; also A1, A2, B8, C6.</li>
+    <li>Eine Rechnung: Dekadenmittel oder Strahlungsbilanz &mdash; A3, B4.</li>
+    <li>Eine Begründung: Signal und Schwankung, dazu die vier Angaben, die zu jeder Klimazahl
+    gehören &mdash; A5, A6.</li>
+    <li>Datenfamilien mit Stärke und Grenze &mdash; B1, B2.</li>
+    <li>Eine Schlagzeile prüfen &mdash; C7.</li>
+  </ul>
+  <p style="margin-top:10px">Erlaubt sind <strong>Taschenrechner und Formelsammlung</strong>. Wenn in
+  dieser Liste alles grün ist, kann der Test dich nicht überraschen &mdash; und das ist der ganze Sinn
+  der Seite.</p>
+</div>
+
+<div class="foot">
+  <a class="zurueck" href="index.html">&larr; Zur Materialübersicht</a>
+  <br><button class="reset" type="button" id="reset">Meine Einschätzungen zurücksetzen</button>
+  <span class="hint">Alles grün und der Test ist noch weit weg? Dann nimm dir eine echte Schlagzeile
+  und zerlege sie. Das ist die einzige Übung, die nie langweilig wird.</span>
+  <span class="hint"><a href="impressum.html" style="color:#64748b">Impressum</a> &middot;
+  <a href="datenschutz.html" style="color:#64748b">Datenschutz</a></span>
+</div>
+
+</div>
+<script>
+(function(){
+  var KEY='utec-klima-lernpfad-v1';
+  var LBL=['noch nicht','fast','sicher'];
+  var state={};
+  try{ state=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ state={}; }
+  var items=[].slice.call(document.querySelectorAll('.item'));
+
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+
+  function paint(){
+    var g=0,y=0;
+    items.forEach(function(it){
+      var id=it.getAttribute('data-id'), v=state[id]||0;
+      it.className='item'+(v===3?' s3':v===2?' s2':'');
+      [].slice.call(it.querySelectorAll('.stufen button')).forEach(function(b,i){
+        b.className=(v===i+1?'an'+v:'');
+        b.setAttribute('aria-pressed',v===i+1?'true':'false');
+      });
+      if(v===3){g++;} else if(v===2){y++;}
+    });
+    var n=items.length;
+    document.getElementById('bgruen').style.width=(100*g/n)+'%';
+    document.getElementById('bgelb').style.width=(100*y/n)+'%';
+    document.getElementById('zahl').textContent=g+' von '+n+' sicher';
+  }
+
+  items.forEach(function(it){
+    var box=it.querySelector('.stufen'), id=it.getAttribute('data-id');
+    LBL.forEach(function(t,i){
+      var b=document.createElement('button');
+      b.type='button'; b.textContent=t;
+      b.addEventListener('click',function(){
+        state[id]=(state[id]===i+1)?0:i+1; save(); paint();
+      });
+      box.appendChild(b);
+    });
+  });
+
+  document.getElementById('reset').addEventListener('click',function(){
+    if(confirm('Alle Einschaetzungen auf dieser Seite loeschen?')){ state={}; save(); paint(); }
+  });
+
+  paint();
+})();
+</script>
+</body>
+</html>

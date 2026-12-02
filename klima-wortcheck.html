@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wort-Check: Fachwort, Alltagswort oder Kampfwort? | UTEC 11NC</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#f5f7fa;color:#1e293b;
+       line-height:1.6;padding:16px 14px 60px;-webkit-text-size-adjust:100%}
+  .wrap{max-width:700px;margin:0 auto}
+  header{background:#fff;border-radius:15px;padding:22px 20px;margin-bottom:18px;
+         box-shadow:0 2px 10px rgba(0,0,0,.08);text-align:center}
+  header h1{font-size:1.28em;color:#6a1b9a;margin-bottom:6px;line-height:1.3}
+  header .sub{color:#64748b;font-size:.95em}
+  .intro{background:#faf5ff;border-left:4px solid #6a1b9a;border-radius:8px;
+         padding:14px 16px;margin-bottom:18px;font-size:.94em;color:#4c1d95}
+  .intro p+p{margin-top:9px}
+  .krit{background:#fff;border-radius:15px;padding:18px 20px;margin-bottom:20px;
+        box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .krit h2{font-size:1.02em;color:#6a1b9a;margin-bottom:10px}
+  .krit dl{font-size:.93em}
+  .krit dt{font-weight:700;margin-top:10px;display:flex;gap:8px;align-items:baseline}
+  .krit dd{margin-left:30px;color:#475569}
+  .kuerzel{flex:0 0 auto;width:22px;height:22px;border-radius:6px;color:#fff;font-size:.78em;
+           font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+  .kF{background:#0277bd}.kA{background:#ef6c00}.kW{background:#c62828}
+  .stand{background:#fff;border-radius:15px;padding:16px 20px;margin-bottom:20px;
+         box-shadow:0 2px 10px rgba(0,0,0,.08);position:sticky;top:0;z-index:5}
+  .stand .kopf{display:flex;justify-content:space-between;font-size:.9em;font-weight:600;
+               color:#475569;margin-bottom:8px;gap:10px}
+  .bar{height:12px;border-radius:999px;background:#e2e8f0;overflow:hidden;display:flex}
+  .bar span{height:100%;display:block;transition:width .3s}
+  .bar .ri{background:#16a34a}.bar .fa{background:#dc2626}
+  .karte{background:#fff;border-radius:14px;padding:17px 18px;margin-bottom:14px;
+         box-shadow:0 2px 10px rgba(0,0,0,.08);border-left:5px solid #e2e8f0}
+  .karte.richtig{border-left-color:#16a34a}
+  .karte.falsch{border-left-color:#dc2626}
+  .wort{font-size:1.12em;font-weight:700;color:#1e293b;margin-bottom:2px}
+  .wort .nr{color:#94a3b8;font-size:.72em;font-weight:600;margin-right:7px}
+  .wahl{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+  .wahl button{flex:1 1 100px;min-height:46px;border:2px solid #e2e8f0;background:#fff;
+               border-radius:9px;font:inherit;font-size:.84em;font-weight:600;color:#475569;
+               cursor:pointer;padding:6px 4px}
+  .wahl button:disabled{cursor:default;opacity:.55}
+  .wahl button.gewaehlt-ok{border-color:#16a34a;background:#f0fdf4;color:#15803d;opacity:1}
+  .wahl button.gewaehlt-no{border-color:#dc2626;background:#fef2f2;color:#991b1b;opacity:1}
+  .wahl button.loesung{border-color:#16a34a;background:#f0fdf4;color:#15803d;opacity:1}
+  .rueck{margin-top:13px;border-radius:9px;padding:12px 14px;font-size:.92em;display:none}
+  .rueck.zeig{display:block}
+  .rueck.ok{background:#f0fdf4;border-left:4px solid #16a34a;color:#14532d}
+  .rueck.no{background:#fef2f2;border-left:4px solid #dc2626;color:#7f1d1d}
+  .rueck .quelle{display:block;margin-top:8px;font-size:.88em;color:#64748b}
+  .abschluss{background:#fff;border-radius:15px;padding:20px;margin-bottom:20px;
+             box-shadow:0 2px 10px rgba(0,0,0,.08);border-top:5px solid #6a1b9a}
+  .abschluss h2{font-size:1.05em;color:#6a1b9a;margin-bottom:10px}
+  .abschluss p+p{margin-top:9px;font-size:.94em}
+  .merk{background:#faf5ff;border-left:4px solid #6a1b9a;border-radius:8px;
+        padding:11px 13px;margin:12px 0;font-size:.92em}
+  .foot{text-align:center;margin-top:24px}
+  .foot a.zurueck{display:inline-block;background:#6a1b9a;color:#fff;text-decoration:none;
+          border-radius:10px;padding:14px 24px;font-weight:600;font-size:.95em;min-height:48px}
+  .foot button.reset{margin-top:14px;background:#fff;border:2px solid #e2e8f0;color:#64748b;
+          border-radius:10px;padding:12px 20px;font:inherit;font-size:.88em;font-weight:600;
+          cursor:pointer;min-height:44px}
+  .foot .hint{display:block;margin-top:14px;color:#64748b;font-size:.88em}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>&#128269; Wort-Check</h1>
+  <div class="sub">Fachwort, Alltagswort oder Kampfwort? &middot; UTEC 11NC &middot; zu Arbeitsblatt 3</div>
+</header>
+
+<div class="intro">
+  <p>Zwölf Wörter, die alle schon einmal in einer Klimameldung standen. Entscheide bei jedem, um welche
+  Sorte Wort es sich handelt. Nach deiner Wahl bekommst du sofort die Begründung &mdash; und die ist
+  wichtiger als das Häkchen.</p>
+  <p>Fair gewarnt: die Liste trifft <strong>beide Seiten</strong>. Es sind genauso viele Kampfwörter
+  aus der alarmierenden Richtung dabei wie aus der bestreitenden. Das ist Absicht.</p>
+</div>
+
+<div class="krit">
+  <h2>Die drei Sorten &mdash; und das Prüfkriterium</h2>
+  <dl>
+    <dt><span class="kuerzel kF">F</span> Fachwort</dt>
+    <dd>Steht im Glossar eines Fachberichts <em>mit Definition</em>. Man kann nachschlagen, was genau
+    gemeint ist, und zwei Fachleute meinen dasselbe damit.</dd>
+    <dt><span class="kuerzel kA">A</span> Alltagswort</dt>
+    <dd>Jeder versteht es ungefähr, aber es ist nicht definiert. Nicht falsch, nur unscharf &mdash;
+    zum Rechnen unbrauchbar, zum Erzählen in Ordnung.</dd>
+    <dt><span class="kuerzel kW">W</span> Kampfwort</dt>
+    <dd>Bewertet die <em>Gegenseite</em> statt die Sache. Es trägt eine Wertung mit sich, die man nicht
+    prüfen kann, und wirkt über Gefühl statt über Argument.</dd>
+  </dl>
+  <div class="merk">Harte Prüffrage, die bei fast allen funktioniert: <strong>Kann ich das Wort in eine
+  Gleichung oder eine Messvorschrift einsetzen?</strong> Strahlungsantrieb ja (in W/m²). Klimakollaps
+  nein &mdash; in welcher Einheit?</div>
+</div>
+
+<div class="stand">
+  <div class="kopf"><span>Dein Stand</span><span id="zahl">0 von 12 bearbeitet</span></div>
+  <div class="bar"><span class="ri" id="bri" style="width:0%"></span><span class="fa" id="bfa" style="width:0%"></span></div>
+</div>
+
+<div id="liste"></div>
+
+<div class="abschluss">
+  <h2>Was du daraus mitnimmst</h2>
+  <p>Die Einordnung ist nicht immer eindeutig &mdash; und das ist kein Mangel der Übung, sondern der
+  eigentliche Lerninhalt. <strong>Kipppunkt</strong> ist ein definiertes Fachwort und wird in der Debatte
+  trotzdem oft als Drohung benutzt. Dasselbe Wort, zwei Verwendungen.</p>
+  <p>Entscheidend ist deshalb nicht, ein Wort auf eine Liste zu setzen, sondern bei jeder Verwendung zu
+  fragen: <em>Steht hier eine prüfbare Angabe &mdash; Größe, Einheit, Zeitraum, Quelle &mdash; oder steht
+  hier eine Wertung, die mir das Prüfen ersparen soll?</em></p>
+  <div class="merk">Und der unangenehme Teil: dieses Werkzeug zeigt auch auf Sätze, denen du zustimmst.
+  Wenn es nur bei der anderen Seite ausschlägt, benutzt du es falsch.</div>
+</div>
+
+<div class="foot">
+  <a class="zurueck" href="klima-lernpfad.html">&larr; Zurück zum Lernpfad</a>
+  <br><button class="reset" type="button" id="reset">Noch einmal von vorn</button>
+  <span class="hint"><a href="index.html" style="color:#64748b">Materialübersicht</a> &middot;
+  <a href="impressum.html" style="color:#64748b">Impressum</a> &middot;
+  <a href="datenschutz.html" style="color:#64748b">Datenschutz</a></span>
+</div>
+
+</div>
+<script>
+(function(){
+  var KEY='utec-klima-wortcheck-v1';
+  var SORTEN=[['F','Fachwort'],['A','Alltagswort'],['W','Kampfwort']];
+  var WOERTER=[
+    {w:'Strahlungsantrieb', l:'F',
+     t:'Definiert als Änderung der Energiebilanz an der Obergrenze der Atmosphäre, Einheit W/m². Eine Zahl mit Einheit, die man in eine Rechnung einsetzen kann.',
+     q:'IPCC AR6 WG I, Glossar (englisch: radiative forcing)'},
+    {w:'Treibhausgas', l:'F',
+     t:'Definiert über eine physikalische Eigenschaft: ein Gas, das Infrarotstrahlung absorbiert und wieder abgibt. Man kann für jedes Gas messen, ob es dazugehört.',
+     q:'IPCC AR6 WG I, Glossar (greenhouse gas)'},
+    {w:'Attribution', l:'F',
+     t:'Fachbegriff für das Verfahren, einen beobachteten Wandel auf Ursachen zurückzuführen - mit angegebener Wahrscheinlichkeit. Es gibt eine Methode dahinter, keine Meinung.',
+     q:'IPCC AR6 WG I, Glossar (attribution)'},
+    {w:'Klimawandel', l:'F',
+     t:'Definiert als Änderung des Klimazustands, erkennbar über Jahrzehnte oder länger. Genau deshalb hast du auf Blatt 1 die 30-Jahre-Definition gebraucht.',
+     q:'IPCC AR6 WG I, Glossar (climate change)'},
+    {w:'Kipppunkt', l:'F',
+     t:'Richtig - der Begriff ist im Glossar definiert: eine Schwelle, ab der ein Systemteil in einen anderen Zustand übergeht. Aber Vorsicht: in der Debatte wird derselbe Begriff oft ohne Zahl und ohne Zeitangabe als Drohung benutzt. Dann arbeitet ein Fachwort wie ein Kampfwort.',
+     q:'IPCC AR6 WG I, Glossar (tipping point)'},
+    {w:'Erderwärmung', l:'A',
+     t:'Nicht falsch, aber unscharf: welche Größe, über welchen Zeitraum, bezogen auf welche Periode? Das Fachwort dazu wäre die globale Mitteltemperatur der Erdoberfläche mit Bezugsperiode.',
+     q:'kein Glossareintrag; Alltagsbegriff für global warming'},
+    {w:'Jahrhundertsommer', l:'A',
+     t:'Klingt nach Statistik, ist aber keine: gemeint ist meist nur "sehr warm". Das Fachwort wäre die Jährlichkeit - ein Ereignis mit 1 % Wahrscheinlichkeit pro Jahr. Und das kann zweimal hintereinander passieren, die Wahrscheinlichkeit dafür ist 0,01 %.',
+     q:'kein Glossareintrag; vgl. Blatt 3, Teil 3b'},
+    {w:'Klimakatastrophe', l:'W',
+     t:'Steht in keinem Glossar. Katastrophe ist eine Bewertung, keine Messgröße - es gibt keine Schwelle in Kelvin oder W/m², ab der etwas "Katastrophe" heißt. Sachlich wäre: welche Folge, für wen, bei welchem Szenario.',
+     q:'nicht im AR6-Glossar; Kontrast: AP Stylebook 2015 empfahl sachliche Formulierungen'},
+    {w:'Klimakollaps', l:'W',
+     t:'Dieselbe Sorte, nur stärker. "Kollaps" suggeriert ein plötzliches Ende ohne Angabe, was genau kollabiert und wann. Untersuchungen zu solchen Verstärkungen fanden übrigens keine zusätzliche Dringlichkeitswirkung beim Publikum.',
+     q:'nicht im AR6-Glossar; Bruine de Bruin et al. 2024, n = 5137'},
+    {w:'Klimahysterie', l:'W',
+     t:'Bewertet die Gegenseite, nicht die Sache: es sagt nichts über Daten, nur über die Leute, die sie vortragen. Kein Glossareintrag, keine Messgröße - und es beantwortet kein einziges der sechs Prüfkriterien.',
+     q:'nicht im AR6-Glossar'},
+    {w:'Klimaschwindel', l:'W',
+     t:'Unterstellt Absicht und Täuschung. Das ist ein Vorwurf, keine Aussage über eine Messung. Wer einen Fehler zeigen will, nennt Stelle, Quelle und einen besseren Vorschlag - so wie die vier Kritikpunkte in Teil 4 des Blatts.',
+     q:'nicht im AR6-Glossar'},
+    {w:'Klimaleugner', l:'W',
+     t:'Auch dieses Wort bewertet Personen statt Sachen - und deshalb steht es hier, obwohl es gegen die Bestreiter gerichtet ist. Sachlich wäre, die bestrittene Aussage zu benennen und zu prüfen. Genau darum stehen hier Kampfwörter aus beiden Richtungen.',
+     q:'nicht im AR6-Glossar'}
+  ];
+  var state={};
+  try{ state=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ state={}; }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+
+  var liste=document.getElementById('liste');
+  WOERTER.forEach(function(o,idx){
+    var k=document.createElement('div');
+    k.className='karte'; k.id='w'+(idx+1);
+    var h=document.createElement('div');
+    h.className='wort';
+    h.innerHTML='<span class="nr">'+(idx+1)+' / 12</span>'+o.w;
+    k.appendChild(h);
+    var wahl=document.createElement('div'); wahl.className='wahl';
+    var rueck=document.createElement('div'); rueck.className='rueck';
+    SORTEN.forEach(function(s){
+      var b=document.createElement('button');
+      b.type='button'; b.textContent=s[1];
+      b.setAttribute('data-l',s[0]);
+      b.addEventListener('click',function(){
+        if(state[o.w]){ return; }
+        state[o.w]=s[0]; save(); paintKarte(idx);
+      });
+      wahl.appendChild(b);
+    });
+    k.appendChild(wahl); k.appendChild(rueck);
+    liste.appendChild(k);
+  });
+
+  function paintKarte(idx){
+    var o=WOERTER[idx], k=document.getElementById('w'+(idx+1));
+    var gew=state[o.w]||null, ok=(gew===o.l);
+    k.className='karte'+(gew?(ok?' richtig':' falsch'):'');
+    [].slice.call(k.querySelectorAll('.wahl button')).forEach(function(b){
+      var l=b.getAttribute('data-l');
+      b.disabled=!!gew; b.className='';
+      if(!gew){ return; }
+      if(l===gew){ b.className=ok?'gewaehlt-ok':'gewaehlt-no'; }
+      else if(l===o.l){ b.className='loesung'; }
+    });
+    var r=k.querySelector('.rueck');
+    if(gew){
+      r.className='rueck zeig '+(ok?'ok':'no');
+      r.innerHTML='<strong>'+(ok?'Richtig: ':'Nicht ganz - richtig ist ')+
+        ({F:'Fachwort',A:'Alltagswort',W:'Kampfwort'}[o.l])+'.</strong> '+o.t+
+        '<span class="quelle">Belegstelle: '+o.q+'</span>';
+    } else {
+      r.className='rueck'; r.innerHTML='';
+    }
+  }
+
+  function paintStand(){
+    var n=WOERTER.length, ri=0, fa=0;
+    WOERTER.forEach(function(o){
+      var g=state[o.w]; if(!g){ return; }
+      if(g===o.l){ ri++; } else { fa++; }
+    });
+    document.getElementById('bri').style.width=(100*ri/n)+'%';
+    document.getElementById('bfa').style.width=(100*fa/n)+'%';
+    var txt=(ri+fa)+' von '+n+' bearbeitet';
+    if(ri+fa===n){ txt='fertig: '+ri+' von '+n+' richtig'; }
+    document.getElementById('zahl').textContent=txt;
+  }
+
+  function paintAll(){ WOERTER.forEach(function(o,i){ paintKarte(i); }); paintStand(); }
+
+  liste.addEventListener('click',function(){ paintStand(); });
+  document.getElementById('reset').addEventListener('click',function(){
+    if(confirm('Alle Antworten loeschen und neu anfangen?')){ state={}; save(); paintAll(); }
+  });
+  paintAll();
+})();
+</script>
+</body>
+</html>

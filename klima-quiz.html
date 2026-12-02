@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klima-Checkpoints: Quiz zu den drei Blättern | UTEC 11NC</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#f5f7fa;color:#1e293b;
+       line-height:1.6;padding:16px 14px 60px;-webkit-text-size-adjust:100%}
+  .wrap{max-width:700px;margin:0 auto}
+  header{background:#fff;border-radius:15px;padding:22px 20px;margin-bottom:18px;
+         box-shadow:0 2px 10px rgba(0,0,0,.08);text-align:center}
+  header h1{font-size:1.28em;color:#3949ab;margin-bottom:6px;line-height:1.3}
+  header .sub{color:#64748b;font-size:.95em}
+  .intro{background:#eef2ff;border-left:4px solid #3949ab;border-radius:8px;
+         padding:14px 16px;margin-bottom:18px;font-size:.94em;color:#1e1b4b}
+  .intro p+p{margin-top:9px}
+  .nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+  .nav a{flex:1 1 180px;text-align:center;background:#fff;border:2px solid #e2e8f0;border-radius:10px;
+         padding:12px 6px;text-decoration:none;color:#475569;font-weight:600;font-size:.86em;
+         min-height:48px;display:flex;align-items:center;justify-content:center}
+  .nav a:hover{border-color:#3949ab;color:#3949ab}
+  .stand{background:#fff;border-radius:15px;padding:16px 20px;margin-bottom:20px;
+         box-shadow:0 2px 10px rgba(0,0,0,.08);position:sticky;top:0;z-index:5}
+  .stand .kopf{display:flex;justify-content:space-between;font-size:.9em;font-weight:600;
+               color:#475569;margin-bottom:8px;gap:10px}
+  .bar{height:12px;border-radius:999px;background:#e2e8f0;overflow:hidden;display:flex}
+  .bar span{height:100%;display:block;transition:width .3s}
+  .bar .ri{background:#16a34a}.bar .fa{background:#dc2626}
+  .runde{background:#fff;border-radius:15px;padding:20px;margin-bottom:22px;
+         box-shadow:0 2px 10px rgba(0,0,0,.08);scroll-margin-top:100px;
+         border:2px solid transparent;transition:border-color .3s}
+  .runde:target{border-color:#3949ab}
+  .runde>h2{font-size:1.08em;color:#3949ab;margin-bottom:3px;line-height:1.35}
+  .runde>.quelle{color:#64748b;font-size:.9em;margin-bottom:6px}
+  .runde>.rstand{font-size:.86em;font-weight:600;color:#475569;margin-bottom:14px}
+  .frage{border:1px solid #e2e8f0;border-radius:11px;padding:15px 16px;margin-bottom:13px}
+  .frage.richtig{border-color:#86efac;background:#f8fefb}
+  .frage.falsch{border-color:#fca5a5;background:#fffbfb}
+  .frage .txt{font-weight:600;font-size:.96em;display:flex;gap:9px}
+  .frage .txt .nr{flex:0 0 auto;color:#3949ab;font-weight:700}
+  .frage .formel{background:#f8fafc;border-radius:8px;padding:9px 11px;margin:10px 0 0 0;
+                 font-size:.93em;overflow-x:auto;line-height:1.85}
+  .opt{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+  .opt button{text-align:left;border:2px solid #e2e8f0;background:#fff;border-radius:9px;
+              font:inherit;font-size:.9em;color:#334155;cursor:pointer;padding:11px 13px;
+              min-height:46px;display:flex;gap:10px;align-items:flex-start}
+  .opt button .mk{flex:0 0 auto;font-weight:700;color:#94a3b8}
+  .opt button:disabled{cursor:default;opacity:.6}
+  .opt button.gewaehlt-ok{border-color:#16a34a;background:#f0fdf4;color:#15803d;opacity:1}
+  .opt button.gewaehlt-ok .mk{color:#16a34a}
+  .opt button.gewaehlt-no{border-color:#dc2626;background:#fef2f2;color:#991b1b;opacity:1}
+  .opt button.gewaehlt-no .mk{color:#dc2626}
+  .opt button.loesung{border-color:#16a34a;background:#f0fdf4;color:#15803d;opacity:1}
+  .opt button.loesung .mk{color:#16a34a}
+  .rueck{margin-top:12px;border-radius:9px;padding:12px 14px;font-size:.91em;display:none}
+  .rueck.zeig{display:block}
+  .rueck.ok{background:#f0fdf4;border-left:4px solid #16a34a;color:#14532d}
+  .rueck.no{background:#fef2f2;border-left:4px solid #dc2626;color:#7f1d1d}
+  .rueck .wo{display:block;margin-top:8px;font-size:.89em;color:#64748b}
+  .abschluss{background:#fff;border-radius:15px;padding:20px;margin-bottom:20px;
+             box-shadow:0 2px 10px rgba(0,0,0,.08);border-top:5px solid #3949ab}
+  .abschluss h2{font-size:1.05em;color:#3949ab;margin-bottom:10px}
+  .abschluss p+p{margin-top:9px;font-size:.94em}
+  .ergebnis{font-size:1.05em;font-weight:700;color:#1e293b;margin:12px 0}
+  .merk{background:#eef2ff;border-left:4px solid #3949ab;border-radius:8px;
+        padding:11px 13px;margin:12px 0;font-size:.92em}
+  .foot{text-align:center;margin-top:24px}
+  .foot a.zurueck{display:inline-block;background:#3949ab;color:#fff;text-decoration:none;
+          border-radius:10px;padding:14px 24px;font-weight:600;font-size:.95em;min-height:48px}
+  .foot button.reset{margin-top:14px;background:#fff;border:2px solid #e2e8f0;color:#64748b;
+          border-radius:10px;padding:12px 20px;font:inherit;font-size:.88em;font-weight:600;
+          cursor:pointer;min-height:44px}
+  .foot .hint{display:block;margin-top:14px;color:#64748b;font-size:.88em}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>&#9989; Klima-Checkpoints</h1>
+  <div class="sub">20 Fragen zu den drei Arbeitsblättern &middot; UTEC 11NC &middot; Dezember 2026</div>
+</header>
+
+<div class="intro">
+  <p>Drei Checkpoints, einer pro Arbeitsblatt. Du wählst eine Antwort und bekommst sofort die
+  Rückmeldung &mdash; <strong>mit Begründung</strong> und mit dem Hinweis, wo auf dem Blatt es steht.
+  Falsch geratene Fragen sind die nützlichsten: lies dort die Begründung besonders genau.</p>
+  <p>Das Ergebnis bleibt auf deinem Gerät. Es gibt keine Note und ich sehe nichts davon.
+  Du kannst jederzeit von vorn anfangen.</p>
+</div>
+
+<div class="nav">
+  <a href="#r1">Checkpoint 1 &middot; Wetter oder Klima?</a>
+  <a href="#r2">Checkpoint 2 &middot; Methoden und Daten</a>
+  <a href="#r3">Checkpoint 3 &middot; IPCC und Sprache</a>
+</div>
+
+<div class="stand">
+  <div class="kopf"><span>Dein Stand</span><span id="zahl">0 von 20 bearbeitet</span></div>
+  <div class="bar"><span class="ri" id="bri" style="width:0%"></span><span class="fa" id="bfa" style="width:0%"></span></div>
+</div>
+
+<div id="runden"></div>
+
+<div class="abschluss">
+  <h2>Auswertung</h2>
+  <div class="ergebnis" id="erg">Noch keine Frage bearbeitet.</div>
+  <p id="rat">Fang mit Checkpoint&nbsp;1 an.</p>
+  <div class="merk">Ein Quiz prüft Wiedererkennen. Der Kurztest am 17.12. verlangt an zwei Stellen, dass
+  du <strong>selbst formulierst</strong> und <strong>selbst rechnest</strong>. Wenn hier alles grün ist,
+  mach die Rechnung von Blatt&nbsp;2 noch einmal auf Papier, ohne hinzusehen &mdash; das ist der
+  Unterschied zwischen „kenne ich" und „kann ich".</div>
+</div>
+
+<div class="foot">
+  <a class="zurueck" href="klima-lernpfad.html">&larr; Zurück zum Lernpfad</a>
+  <br><button class="reset" type="button" id="reset">Quiz zurücksetzen</button>
+  <span class="hint"><a href="index.html" style="color:#64748b">Materialübersicht</a> &middot;
+  <a href="klima-wortcheck.html" style="color:#64748b">Wort-Check</a> &middot;
+  <a href="impressum.html" style="color:#64748b">Impressum</a> &middot;
+  <a href="datenschutz.html" style="color:#64748b">Datenschutz</a></span>
+</div>
+
+</div>
+<script>
+(function(){
+  var KEY='utec-klima-quiz-v1';
+  var MK=['A','B','C','D'];
+  var RUNDEN=[
+  {id:'r1', titel:'Checkpoint 1 — Wetter oder Klima?', quelle:'Arbeitsblatt 1 vom 03.12.2026',
+   fragen:[
+    {f:'Was unterscheidet Klima vom Wetter?', a:1,
+     o:['Klima gilt weltweit, Wetter nur örtlich.',
+        'Der Zeitraum: Klima ist die Statistik über typisch 30 Jahre, Wetter der Zustand jetzt bis wenige Tage.',
+        'Klima wird berechnet, Wetter wird gemessen.',
+        'Klima ist der Mittelwert eines Jahres, Wetter der eines Tages.'],
+     e:'Der Unterschied ist allein der Zeitraum - und zum Klima gehört nicht nur der Mittelwert, sondern auch die Streuung. Es gibt übrigens Stadtklima und Raumklima, Klima ist also keineswegs immer global.',
+     w:'Blatt 1, Teil 1'},
+    {f:'Warum ausgerechnet 30 Jahre?', a:2,
+     o:['Weil sich das Klima etwa alle 30 Jahre wiederholt.',
+        'Weil die ältesten Messreihen nur 30 Jahre zurückreichen.',
+        'Es ist eine Vereinbarung der WMO: lang genug, dass Ausreißerjahre im Mittel untergehen, kurz genug, dass die Periode noch etwas über die heutige Zeit sagt.',
+        'Weil die Sonnenaktivität einen 30-Jahre-Zyklus hat.'],
+     e:'Es ist eine Konvention, kein Naturgesetz - das ist wichtig: man darf sie begründen und man darf sie hinterfragen. Messreihen reichen deutlich weiter zurück, in Düsseldorf nutzen wir 1970 bis 2025.',
+     w:'Blatt 1, Teil 1, Infobox WMO'},
+    {f:'Die Bezugsperiode 1961–1990 ergibt für Düsseldorf 10,52 °C, die Periode 1991–2020 ergibt 11,21 °C. Wie groß ist die Änderung?', a:0,
+     o:['0,69 K', '1,21 K', '0,069 K', '21,73 K'],
+     e:'11,21 minus 10,52 = 0,69. Eine Temperatur<em>differenz</em> gibt man in Kelvin an - 1 K und 1 °C sind als Differenz gleich groß, aber K ist die saubere Schreibweise.',
+     w:'Blatt 1, Teil 2'},
+    {f:'Das Dekadenmittel der 1970er betrug 10,26 °C, das der 2020er 11,97 °C. Differenz?', a:1,
+     o:['1,97 K', '1,71 K', '0,171 K', '2,71 K'],
+     e:'11,97 minus 10,26 = 1,71 K. Achtung: das ist mehr als die 0,69 K aus der vorigen Frage, weil die 2020er nur fünf Jahre umfassen und besonders warm ausfielen - eine halbe Dekade ist noch kein Dekadenmittel.',
+     w:'Blatt 1, Teil 2'},
+    {f:'Die Jahresmittel in Düsseldorf schwankten zwischen 8,99 °C (1996) und 12,32 °C (2022), also um 3,33 K. Das Signal zwischen den Bezugsperioden beträgt 0,69 K. Was folgt daraus, wenn ein Jahr kühl ausfällt?', a:3,
+     o:['Der Trend ist damit widerlegt.',
+        'Die Messung muss einen Fehler haben.',
+        'Der Trend ist damit bestätigt, weil Schwankungen dazugehören.',
+        'Es folgt nichts über den Trend - die Schwankung ist fast fünfmal so groß wie das Signal.'],
+     e:'3,33 K geteilt durch 0,69 K ist etwa 4,8. Einzeljahre sagen über den Trend nichts, und zwar in <em>keine</em> Richtung: ein Rekordsommer beweist ihn so wenig, wie ein Kaltwinter ihn widerlegt. Genau deshalb braucht man die 30 Jahre.',
+     w:'Blatt 1, Teil 3'},
+    {f:'Welche Angabe des Trends ist physikalisch vollständig?', a:2,
+     o:['„Es wird 0,31 Grad wärmer.“',
+        '„0,31 K pro Jahr.“',
+        '„Etwa 0,31 K pro Jahrzehnt, Station Düsseldorf, 1970 bis 2025.“',
+        '„Rund 31 % wärmer als früher.“'],
+     e:'Vier Angaben müssen dabei sein: Größe, Einheit, Ort und Zeitraum. „Pro Jahr“ wäre um den Faktor 10 falsch, und Prozent ist bei Temperaturen in °C ohnehin sinnlos, weil der Nullpunkt willkürlich liegt.',
+     w:'Blatt 1, Teil 2c'}
+   ]},
+  {id:'r2', titel:'Checkpoint 2 — Methoden und Daten', quelle:'Arbeitsblatt 2 vom 10.12.2026',
+   fragen:[
+    {f:'Was messen die Argo-Schwimmer im Ozean <em>direkt</em>?', a:1,
+     o:['Temperatur und Salzgehalt.',
+        'Druck, Temperatur und elektrische Leitfähigkeit - der Salzgehalt wird daraus gerechnet.',
+        'Strömungsgeschwindigkeit und Temperatur.',
+        'Den CO₂-Gehalt des Wassers.'],
+     e:'Ein typisches Beispiel dafür, dass viele „Messwerte“ gerechnete Größen sind. Die Schwimmer tauchen bis 2000 m und melden alle 10 Tage; seit November 2007 ist das Netz mit über 3000 Geräten flächendeckend, heute sind es etwa 4400.',
+     w:'Blatt 2, Teil 1'},
+    {f:'Seit wann gibt es eine durchgehende Satellitenmessung der Temperatur mit Mikrowellen?', a:1,
+     o:['seit 1958', 'seit Ende 1978', 'seit 1991', 'seit 2007'],
+     e:'Der erste Sensor dieser Art flog auf TIROS-N, gestartet im Oktober 1978. Daraus folgt eine wichtige Grenze: Satelliten liefern erst seit gut 45 Jahren Daten - für eine 30-Jahre-Klimadefinition ist das knapp, und über 1900 sagen sie gar nichts.',
+     w:'Blatt 2, Teil 1'},
+    {f:'Wie weit reicht der Eisbohrkern EPICA Dome C in der Antarktis zurück?', a:2,
+     o:['etwa 2000 Jahre', 'etwa 12 500 Jahre', 'etwa 800 000 Jahre', 'etwa 50 Millionen Jahre'],
+     e:'3270 m Bohrkern, etwa 800 000 Jahre, mit CO₂-Werten zwischen 172 und 300 ppm in dieser ganzen Zeit. Die 12 500 Jahre sind der Hohenheimer Jahresringkalender - auch ein Proxy, aber ein anderer.',
+     w:'Blatt 2, Teil 1, Fußnote'},
+    {f:'Die Solarkonstante beträgt S = 1361 W/m², die Albedo α = 0,30. Welche Leistung pro Fläche nimmt die Erde im Mittel auf?', a:1,
+     o:['1361 W/m²', '238,2 W/m²', '340,3 W/m²', '952,7 W/m²'],
+     form:'E = S &middot; (1 &minus; &alpha;) / 4',
+     e:'1361 &middot; 0,70 / 4 = 238,2 W/m². Die 340,3 wären S/4 ohne Albedo, die 952,7 wären S &middot; 0,70 ohne den Faktor 4 - beide Zwischenergebnisse sind beliebte Fallen.',
+     w:'Blatt 2, Teil 2a'},
+    {f:'Warum steht in dieser Formel der Faktor 4?', a:0,
+     o:['Weil die Sonne nur eine Kreisfläche πr² beleuchtet, abgestrahlt wird aber über die ganze Kugelfläche 4πr².',
+        'Weil es vier Jahreszeiten gibt.',
+        'Weil die Albedo in vier Anteile zerlegt wird.',
+        'Weil die Erde sich dreht und daher nur ein Viertel des Tages Sonne hat.'],
+     e:'4πr² geteilt durch πr² ist 4 - reine Geometrie. Das ist die Stelle, an der man bei dieser Rechnung am häufigsten stolpert, und die Frage danach kommt im Test vor.',
+     w:'Blatt 2, Teil 2, Formelbox'},
+    {f:'Die Rechnung ergibt 254,6 K, gemessen werden etwa 287,6 K. Was bedeutet die Differenz von etwa 33 K?', a:2,
+     o:['Die Erwärmung seit 1850.',
+        'Die Spannweite der Klimamodelle.',
+        'Den Beitrag des Treibhauseffekts: so viel wärmer ist es, als die reine Strahlungsbilanz ohne Atmosphäre ergibt.',
+        'Die zu erwartende Temperatur im Jahr 2100.'],
+     e:'Und warum rundet man auf ganze Kelvin? Weil der absolute globale Mittelwert selbst nur auf etwa ±0,5 K bekannt ist. Mehr Stellen hinzuschreiben, als die ungenauste Eingangsgröße hergibt, ist ein Fehler - auch wenn der Taschenrechner sie anzeigt.',
+     w:'Blatt 2, Teil 2c'},
+    {f:'„Wenn die Emissionen dem Szenario folgen, erwärmt sich die Erde bis 2100 um X Grad.“ Was ist diese Aussage?', a:1,
+     o:['eine Prognose', 'eine Projektion', 'ein Szenario', 'eine Messung'],
+     e:'Eine Wenn-dann-Aussage ist eine Projektion. Das Szenario ist die <em>Annahme</em> über das menschliche Handeln, eine Prognose wäre „so wird es kommen“ - wie die Wettervorhersage für Freitag. Daraus folgt: trifft das Szenario nicht ein, hat das Modell trotzdem richtig gerechnet.',
+     w:'Blatt 2, Teil 4, Sprachbox'}
+   ]},
+  {id:'r3', titel:'Checkpoint 3 — IPCC und Sprache', quelle:'Arbeitsblatt 3 vom 17.12.2026',
+   fragen:[
+    {f:'Was ist die Aufgabe des IPCC?', a:3,
+     o:['Er betreibt die weltweiten Messnetze.',
+        'Er rechnet die Klimamodelle, auf die sich die Politik beruft.',
+        'Er beschließt verbindliche Klimaziele für die Mitgliedsstaaten.',
+        'Er bewertet veröffentlichte Fachliteratur und fasst den Stand des Wissens zusammen.'],
+     e:'Der IPCC ist ein Gutachtergremium, kein Forschungsinstitut: er misst nichts, rechnet keine eigenen Modelle und beschließt keine Gesetze. Wer das verstanden hat, fragt nach den Studien dahinter - und das ist die bessere Frage.',
+     w:'Blatt 3, Teil 1'},
+    {f:'Welcher Teil eines IPCC-Berichts wird von den Regierungsdelegationen <em>Satz für Satz</em> gebilligt (approval)?', a:0,
+     o:['Nur die Zusammenfassung für die Politik (SPM).',
+        'Der gesamte Bericht einschließlich aller Kapitel.',
+        'Die Kapitel ja, die Zusammenfassung nein.',
+        'Kein Teil - Regierungen sind am Text nicht beteiligt.'],
+     e:'Genau hier reden die meisten Debatten aneinander vorbei. Die SPM wird Satz für Satz gebilligt - das ist eine echte Angriffsfläche. Die Kapitel werden nur „angenommen“ (acceptance), nicht im Detail gebilligt; verantwortlich bleiben die Autoren. Wer nur eine der beiden Hälften nennt, argumentiert unredlich.',
+     w:'Blatt 3, Teil 1, Infobox „Drei Stempel“'},
+    {f:'Was bedeutet <em>very likely</em> in einem IPCC-Bericht?', a:1,
+     o:['66 bis 100 %', '90 bis 100 %', '99 bis 100 %', '„sehr wahrscheinlich“, ohne feste Zahl'],
+     e:'Das ist <strong>kalibrierte Sprache</strong>: definierte Fachbegriffe, keine Stimmungsangaben. 66 bis 100 % ist <em>likely</em>, 99 bis 100 % ist <em>virtually certain</em>. Beim Lesen lohnt es sich, diese Wörter innerlich durch die Zahl zu ersetzen.',
+     w:'Blatt 3, Teil 2, Tabelle'},
+    {f:'Eine Aussage trägt den Vermerk <em>low confidence</em>. Was heißt das?', a:2,
+     o:['Die Aussage ist wahrscheinlich falsch.',
+        'Die Aussage ist umstritten und wurde nur aus politischen Gründen aufgenommen.',
+        'Die Grundlage ist noch dünn - man weiß es nicht gut genug, um die Wahrscheinlichkeit zu beziffern.',
+        'Die Aussage gilt nur für einzelne Regionen.'],
+     e:'Der häufigste Denkfehler der ganzen Reihe. Konfidenz sagt etwas über die <em>Qualität der Grundlage</em>, Wahrscheinlichkeit etwas über das <em>Ereignis</em>. Beides zu verwechseln ist der beliebteste Trick - in beide Richtungen.',
+     w:'Blatt 3, Teil 2'},
+    {f:'Die Erwärmung wird mit 1,09 °C angegeben, in Klammern [0,95 bis 1,20]. Was ist diese Klammer?', a:3,
+     o:['Die Spannweite zwischen den wärmsten und kältesten Ländern.',
+        'Das kälteste und das wärmste Einzeljahr.',
+        'Die Bandbreite der verschiedenen Szenarien.',
+        'Das Unsicherheitsintervall: der Bereich, in dem der wahre Wert mit angegebener Wahrscheinlichkeit liegt.'],
+     e:'Die Klammer ist nicht Zierde, sie <em>ist</em> die Aussage. Genau dasselbe machst du im Praktikum, wenn du U = 4,8 V ± 0,2 V aufschreibst. Wer es bei der eigenen Messung versteht, versteht es auch hier.',
+     w:'Blatt 3, Teil 2'},
+    {f:'Welches dieser Wörter hat <em>keinen</em> Glossareintrag mit Definition?', a:2,
+     o:['Strahlungsantrieb', 'Attribution', 'Klimakollaps', 'Kipppunkt'],
+     e:'Strahlungsantrieb (in W/m²), Attribution und Kipppunkt sind definierte Fachbegriffe. Klimakollaps ist keiner: es gibt keine Einheit und keine Schwelle, ab der etwas „Kollaps“ heißt. Prüffrage: Kann ich das Wort in eine Gleichung einsetzen?',
+     w:'Blatt 3, Teil 3 - und der Wort-Check auf dieser Seite'},
+    {f:'Woran erkennst du wissenschaftliche Kritik am IPCC, im Unterschied zum bloßen Bestreiten?', a:0,
+     o:['Sie benennt eine konkrete Stelle, nennt eine Quelle und macht einen besseren Vorschlag.',
+        'Sie wird sachlich und ohne starke Wörter formuliert.',
+        'Sie stammt von Personen mit einem Doktortitel.',
+        'Sie wird in großen Zeitungen abgedruckt.'],
+     e:'Am Vorgehen, nicht am Tonfall und nicht am Titel: Stelle, Quelle, besserer Vorschlag. Die vier Kritikpunkte auf dem Blatt - RCP8.5, „hot models“, Permafrost, AMOC-Datierung - erfüllen alle drei Bedingungen und stehen in begutachteten Fachzeitschriften. Deshalb sind sie Wissenschaft und keine Leugnung.',
+     w:'Blatt 3, Teil 4'}
+   ]}
+  ];
+
+  var state={};
+  try{ state=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ state={}; }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+
+  var alle=[];
+  var host=document.getElementById('runden');
+  var nr=0;
+  RUNDEN.forEach(function(r){
+    var sec=document.createElement('div');
+    sec.className='runde'; sec.id=r.id;
+    var h=document.createElement('h2'); h.textContent=r.titel; sec.appendChild(h);
+    var q=document.createElement('div'); q.className='quelle'; q.textContent=r.quelle; sec.appendChild(q);
+    var rs=document.createElement('div'); rs.className='rstand'; sec.appendChild(rs);
+    r.fragen.forEach(function(fr){
+      nr++;
+      var key=r.id+'-'+nr;
+      fr._key=key; fr._nr=nr; alle.push(fr);
+      var box=document.createElement('div');
+      box.className='frage'; box.id='f'+nr;
+      var t=document.createElement('div'); t.className='txt';
+      t.innerHTML='<span class="nr">'+nr+'</span><span>'+fr.f+'</span>';
+      box.appendChild(t);
+      if(fr.form){
+        var fo=document.createElement('div'); fo.className='formel'; fo.innerHTML=fr.form;
+        box.appendChild(fo);
+      }
+      var ob=document.createElement('div'); ob.className='opt';
+      fr.o.forEach(function(txt,i){
+        var b=document.createElement('button');
+        b.type='button';
+        b.innerHTML='<span class="mk">'+MK[i]+'</span><span>'+txt+'</span>';
+        b.setAttribute('data-i',i);
+        b.addEventListener('click',function(){
+          if(typeof state[key]==='number'){ return; }
+          state[key]=i; save(); paintFrage(fr); paintStand();
+        });
+        ob.appendChild(b);
+      });
+      box.appendChild(ob);
+      var rk=document.createElement('div'); rk.className='rueck'; box.appendChild(rk);
+      sec.appendChild(box);
+    });
+    r._stand=rs;
+    host.appendChild(sec);
+  });
+
+  function paintFrage(fr){
+    var box=document.getElementById('f'+fr._nr);
+    var g=state[fr._key], hat=(typeof g==='number'), ok=(g===fr.a);
+    box.className='frage'+(hat?(ok?' richtig':' falsch'):'');
+    [].slice.call(box.querySelectorAll('.opt button')).forEach(function(b){
+      var i=parseInt(b.getAttribute('data-i'),10);
+      b.disabled=hat; b.className='';
+      if(!hat){ return; }
+      if(i===g){ b.className=ok?'gewaehlt-ok':'gewaehlt-no'; }
+      else if(i===fr.a){ b.className='loesung'; }
+    });
+    var rk=box.querySelector('.rueck');
+    if(hat){
+      rk.className='rueck zeig '+(ok?'ok':'no');
+      rk.innerHTML='<strong>'+(ok?'Richtig.':'Richtig wäre '+MK[fr.a]+'.')+'</strong> '+fr.e+
+        '<span class="wo">Nachlesen: '+fr.w+'</span>';
+    } else {
+      rk.className='rueck'; rk.innerHTML='';
+    }
+  }
+
+  function paintStand(){
+    var ri=0, fa=0, n=alle.length;
+    alle.forEach(function(fr){
+      var g=state[fr._key];
+      if(typeof g!=='number'){ return; }
+      if(g===fr.a){ ri++; } else { fa++; }
+    });
+    document.getElementById('bri').style.width=(100*ri/n)+'%';
+    document.getElementById('bfa').style.width=(100*fa/n)+'%';
+    document.getElementById('zahl').textContent=(ri+fa===n)
+      ? ('fertig: '+ri+' von '+n+' richtig')
+      : ((ri+fa)+' von '+n+' bearbeitet');
+
+    RUNDEN.forEach(function(r){
+      var rr=0, rb=0;
+      r.fragen.forEach(function(fr){
+        var g=state[fr._key];
+        if(typeof g!=='number'){ return; }
+        rb++; if(g===fr.a){ rr++; }
+      });
+      r._stand.textContent=rb? (rr+' von '+rb+' bearbeiteten richtig · '+r.fragen.length+' Fragen insgesamt')
+                             : (r.fragen.length+' Fragen · noch nicht begonnen');
+    });
+
+    var erg=document.getElementById('erg'), rat=document.getElementById('rat');
+    if(ri+fa===0){
+      erg.textContent='Noch keine Frage bearbeitet.';
+      rat.textContent='Fang mit Checkpoint 1 an.';
+    } else {
+      erg.textContent=ri+' von '+(ri+fa)+' bearbeiteten Fragen richtig.';
+      var p=ri/(ri+fa);
+      if(ri+fa<n){
+        rat.textContent='Noch '+(n-ri-fa)+' Fragen offen - mach weiter, die Auswertung wird dann aussagekräftiger.';
+      } else if(p>=0.9){
+        rat.innerHTML='Sehr gut. Setz im <a href="klima-lernpfad.html">Lernpfad</a> die entsprechenden Punkte auf „sicher“ und mach die Rechnung von Blatt 2 noch einmal frei auf Papier.';
+      } else if(p>=0.65){
+        rat.innerHTML='Solide Grundlage. Geh die rot markierten Fragen durch, lies die Begründung und schlag die genannte Stelle auf dem Blatt nach - danach einmal zurücksetzen und neu versuchen.';
+      } else {
+        rat.innerHTML='Noch wacklig, und das ist jetzt kein Problem. Nimm dir den <a href="klima-lernpfad.html">Lernpfad</a> und arbeite eine Etappe von oben nach unten durch, statt weiter zu raten.';
+      }
+    }
+  }
+
+  document.getElementById('reset').addEventListener('click',function(){
+    if(confirm('Alle Antworten loeschen und neu anfangen?')){
+      state={}; save(); alle.forEach(paintFrage); paintStand();
+    }
+  });
+
+  alle.forEach(paintFrage);
+  paintStand();
+})();
+</script>
+</body>
+</html>
